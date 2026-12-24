@@ -276,6 +276,72 @@
   .simmi-slide .inner>*{animation-duration:1.15s}
   .simmi-glow{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(circle at 50% 42%,rgba(255,214,140,.55),transparent 62%)}
+
+  /* ---- overlap fix: reserved chrome zones + shrink-safe slides ----
+     Top zone holds progress bar + counter pill; bottom zone holds dots +
+     Back/Next. Slide content lives only between them (safe-area aware),
+     and photo/video frames shrink instead of pushing text under chrome. */
+  .slide{padding:calc(56px + env(safe-area-inset-top)) 20px calc(118px + env(safe-area-inset-bottom))}
+  .inner{height:100%;min-height:0;justify-content:center;gap:14px}
+  .inner>*{flex-shrink:0}
+  .inner>.photo-frame{flex:0 1 auto;min-height:0;max-height:100%;
+    display:flex;flex-direction:column;align-items:center}
+  .photo-frame img{flex:1 1 auto;min-height:0;width:auto;height:auto;
+    max-width:min(76vw,360px);max-height:42dvh}
+  .photo-frame video{flex:1 1 auto;min-height:0;width:auto;
+    height:min(38dvh,340px);max-width:min(64vw,300px)}
+  .photo-cap{flex-shrink:0}
+  #counter{top:calc(12px + env(safe-area-inset-top))}
+  #nav{padding-top:8px;gap:10px}
+  .nav-btn{padding:13px 30px}
+  h2{font-size:clamp(27px,7.8vw,40px)}
+  p.lead{font-size:clamp(16px,4.7vw,20px);line-height:1.45}
+  .cake-wrap{width:min(66vw,300px)}
+  .card{padding:24px 22px}
+
+  /* shorter viewports (in-app browsers, ~390x700) */
+  @media (max-height:800px){
+    .slide{padding-top:calc(50px + env(safe-area-inset-top));
+      padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+    .inner{gap:11px!important}
+    h1{font-size:clamp(36px,10.5vw,52px)}
+    h2{font-size:clamp(25px,7.2vw,34px)}
+    p.lead{font-size:16px;line-height:1.42}
+    .caption{font-size:19px;padding:10px 18px}
+    .sticker{max-height:36dvh}
+    .photo-frame{padding:10px 10px 10px}
+    .photo-frame img{max-width:min(70vw,330px);max-height:40dvh}
+    .photo-frame video{height:min(38dvh,320px);max-width:min(56vw,260px)}
+    .photo-cap{font-size:21px;padding:9px 4px 6px}
+    .card{font-size:15.5px!important;line-height:1.52;padding:20px}
+    .cake-wrap{width:min(46vw,215px)}
+    .blow-banner{font-size:18px;padding:9px 16px}
+    #cakeStatus{font-size:17px;min-height:44px}
+    .q-dog{width:min(24vw,96px);max-height:11dvh}
+    .qtext{font-size:clamp(20px,5.8vw,26px)}
+    textarea{min-height:104px}
+    #answer2{min-height:70px!important}
+    .scale-num{font-size:42px;min-height:46px}
+    .funny-lane{height:100px;margin-top:10px}
+    #funnyLine{height:86px;top:10px;font-size:15.5px}
+    .btn{padding:13px 28px;font-size:17px}
+    .send-btn{font-size:20px;padding:15px 34px}
+  }
+  @media (max-height:680px){
+    .slide{padding-top:calc(46px + env(safe-area-inset-top));
+      padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+    .inner{gap:9px!important}
+    .photo-frame img{max-height:36dvh}
+    .photo-frame video{height:min(30dvh,260px)}
+    .card{font-size:14.5px!important;line-height:1.48;padding:16px 18px}
+    .cake-wrap{width:min(42vw,195px)}
+    .sticker{max-height:32dvh}
+    textarea{min-height:88px}
+    #answer2{min-height:60px!important}
+    .funny-lane{height:92px}
+    #funnyLine{height:80px}
+    .nav-btn{padding:11px 26px;font-size:16px}
+  }
 </style>
 </head>
 <body>
@@ -495,7 +561,7 @@
         <img src="assets/photo-simmi.webp" alt="Kichuu hugging Simmi" loading="lazy" decoding="async" style="aspect-ratio:640/900">
         <div class="photo-cap">You and Simmi 🐾</div>
       </div>
-      <p class="lead">Simmi may not be here anymore, but look at this smile… some love never really leaves us. Simmi will always be in your heart, and in this photo, forever 💛</p>
+      <p class="lead">Simmi may not be here anymore, but look at this smile… some love never really leaves us. Simmi will always be in your heart, in my heart also, and in this frame, forever 💛</p>
     </div>
   </section>
 
