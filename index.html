@@ -15,7 +15,7 @@
     font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     color:#3b1d5e;background:#ffd9e8;
   }
-  #track{display:flex;height:100dvh;transition:transform .55s cubic-bezier(.65,.05,.25,1)}
+  #track{display:flex;height:100dvh;transition:transform .65s cubic-bezier(.68,-.12,.22,1.08)}
   .slide{
     flex:0 0 100%;height:100dvh;position:relative;overflow:hidden;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -30,9 +30,22 @@
     background-size:34px 34px;
   }
   .inner{position:relative;z-index:2;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .slide.active .inner>*{animation:riseIn .75s cubic-bezier(.2,.9,.3,1.25) backwards}
+  .slide.active .inner>*:nth-child(1){animation-delay:.05s}
+  .slide.active .inner>*:nth-child(2){animation-delay:.16s}
+  .slide.active .inner>*:nth-child(3){animation-delay:.27s}
+  .slide.active .inner>*:nth-child(4){animation-delay:.38s}
+  .slide.active .inner>*:nth-child(5){animation-delay:.49s}
+  .slide.active .inner>*:nth-child(6){animation-delay:.58s}
+  .slide.active .inner>*:nth-child(7){animation-delay:.66s}
+  @keyframes riseIn{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .sparkle{position:absolute;z-index:1;font-size:26px;pointer-events:none;animation:twinkle 1.8s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(24deg)}}
   .kicker{font-size:14px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#c2571b}
   h1{font-size:clamp(42px,12vw,64px);line-height:1.05;font-weight:900;color:#3b1d5e}
-  h1 .name{background:linear-gradient(90deg,#ff5e8a,#ff9a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1 .name{background:linear-gradient(90deg,#ff5e8a,#ff9a3d,#ffd23d,#ff5e8a);background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shineText 3s linear infinite}
+  @keyframes shineText{to{background-position:220% 0}}
   h2{font-size:clamp(30px,8.5vw,42px);line-height:1.12;font-weight:900}
   p.lead{font-size:clamp(18px,5vw,21px);line-height:1.55;color:#5a3d85;font-weight:600}
   .btn{
@@ -40,12 +53,20 @@
     padding:16px 34px;font-size:19px;color:#fff;
     background:linear-gradient(90deg,#ff5e8a,#ff9a3d);
     box-shadow:0 10px 24px rgba(255,94,138,.45);
-    transition:transform .15s;
+    transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden;
   }
-  .btn:active{transform:scale(.96)}
+  .btn::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);
+    transform:skewX(-20deg);animation:btnShine 2.6s ease-in-out infinite}
+  @keyframes btnShine{0%,55%{left:-80%}90%,100%{left:130%}}
+  .btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 16px 32px rgba(255,94,138,.55)}
+  .btn:active{transform:scale(.94)}
   .balloon{position:absolute;font-size:54px;z-index:1;animation:float 3.4s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
   .sticker{width:min(62vw,270px);max-height:44dvh;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(59,29,94,.25))}
+  .slide.active .sticker{animation:stickerPop .8s cubic-bezier(.2,1.4,.4,1) .18s both,stickerWiggle 3.2s ease-in-out 1.1s infinite}
+  @keyframes stickerPop{0%{opacity:0;transform:scale(.4) rotate(-9deg)}60%{opacity:1;transform:scale(1.1) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+  @keyframes stickerWiggle{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-9px)}}
   .caption{font-size:clamp(20px,5.6vw,25px);font-weight:800;line-height:1.4;color:#3b1d5e;max-width:420px}
   .card{
     background:rgba(255,255,255,.78);border-radius:28px;padding:28px 24px;
@@ -54,9 +75,15 @@
   }
   .card .sign{text-align:right;font-weight:900;color:#e04a7a;margin-top:14px;font-size:1.1em}
   /* cake */
-  .cake-wrap{position:relative;width:min(78vw,340px);border-radius:30px;overflow:hidden;
-    box-shadow:0 20px 44px rgba(59,29,94,.28);line-height:0}
-  .cake-wrap img{width:100%;height:auto;display:block}
+  .cake-wrap{position:relative;width:min(72vw,330px);border-radius:30px;overflow:hidden;
+    box-shadow:0 20px 44px rgba(59,29,94,.28);line-height:0;cursor:pointer;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .slide.active .cake-wrap{animation:cakeIn .9s cubic-bezier(.2,1.3,.4,1) .15s both,cakeGlow 2.4s ease-in-out 1.2s infinite}
+  @keyframes cakeIn{from{opacity:0;transform:translateY(46px) scale(.82) rotate(-3deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+  @keyframes cakeGlow{0%,100%{box-shadow:0 20px 44px rgba(59,29,94,.28),0 0 0 rgba(255,170,40,0)}
+    50%{box-shadow:0 24px 52px rgba(59,29,94,.32),0 0 46px rgba(255,170,40,.55)}}
+  .cake-wrap img{width:100%;height:auto;display:block;pointer-events:none;-webkit-user-drag:none}
   .flame{
     position:absolute;width:22px;height:34px;margin-left:-11px;top:2.2%;
     background:radial-gradient(ellipse at 50% 78%,#fff6c9 0%,#ffd23d 34%,#ff8a2a 68%,rgba(255,90,40,0) 100%);
@@ -66,14 +93,53 @@
     animation:flick .22s ease-in-out infinite alternate;
     transition:opacity .35s,transform .35s;
   }
+  .flame::after{content:"";position:absolute;left:50%;top:46%;width:64px;height:64px;
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,190,60,.55),rgba(255,140,40,.18) 55%,transparent 72%);
+    animation:halo 1.1s ease-in-out infinite alternate}
+  @keyframes halo{from{opacity:.55;transform:translate(-50%,-50%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1.18)}}
+  .flame:nth-of-type(2){animation-delay:.07s}.flame:nth-of-type(3){animation-delay:.13s}
+  .flame:nth-of-type(4){animation-delay:.04s}.flame:nth-of-type(5){animation-delay:.1s}
+  .flame:nth-of-type(6){animation-delay:.16s}
+  .flame.out::after{display:none}
   @keyframes flick{from{transform:scale(1) rotate(-2.5deg)}to{transform:scale(1.1,1.16) rotate(2.5deg)}}
   .flame.out{opacity:0;transform:scale(.2) translateY(8px);pointer-events:none;animation:none}
-  .shake-banner{
+  /* press-and-hold blowing: JS drives flame transforms while holding */
+  .cake-wrap.holding .flame{animation:none;transition:transform .07s linear,opacity .15s linear,filter .15s linear}
+  .cake-wrap.holding .flame::after{animation:none;opacity:calc(1 - var(--blow,0))}
+  .cake-wrap.recovering .flame{animation:none;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .4s,filter .4s}
+  .blow-progress{width:min(64vw,260px);height:12px;border-radius:999px;overflow:hidden;
+    background:rgba(255,255,255,.55);box-shadow:inset 0 2px 6px rgba(59,29,94,.22);
+    opacity:0;transform:scale(.92);transition:opacity .25s,transform .25s}
+  .blow-progress.on{opacity:1;transform:scale(1)}
+  .blow-progress i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ffb03d,#ff5e8a,#7b4dff)}
+  /* press-and-hold hint: bouncing finger + expanding rings over the cake */
+  .hold-hint{position:absolute;left:50%;bottom:7%;z-index:5;pointer-events:none;
+    transform:translateX(-50%);font-size:52px;line-height:1;
+    filter:drop-shadow(0 6px 14px rgba(59,29,94,.45));
+    animation:hintPress 1.15s ease-in-out infinite;transition:opacity .3s}
+  .hold-hint::before,.hold-hint::after{content:"";position:absolute;left:50%;top:38%;
+    width:56px;height:56px;border:4px solid rgba(255,255,255,.95);border-radius:50%;
+    transform:translate(-50%,-50%) scale(.35);opacity:0;
+    animation:hintRing 1.15s ease-out infinite}
+  .hold-hint::after{animation-delay:.38s}
+  @keyframes hintPress{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
+    45%{transform:translateX(-50%) translateY(9px) scale(.9)}}
+  @keyframes hintRing{0%{transform:translate(-50%,-50%) scale(.35);opacity:.95}
+    70%{opacity:.35}100%{transform:translate(-50%,-50%) scale(1.55);opacity:0}}
+  .cake-wrap.holding .hold-hint,.cake-wrap.done .hold-hint{opacity:0}
+  /* flames lean/bend toward the hint while it is showing */
+  .cake-wrap.hinting .flame{animation:flickHint .85s ease-in-out infinite alternate}
+  @keyframes flickHint{from{transform:scale(1) rotate(-3deg)}
+    to{transform:scale(1.06,1.12) rotate(-11deg) translateX(-2px)}}
+  .blow-banner{
     font-size:clamp(21px,6vw,27px);font-weight:900;color:#fff;
     background:linear-gradient(90deg,#7b4dff,#ff5e8a);border-radius:999px;padding:13px 24px;
-    box-shadow:0 10px 24px rgba(123,77,255,.4);animation:wiggle 1.6s ease-in-out infinite;
+    box-shadow:0 10px 24px rgba(123,77,255,.4);animation:wiggle 1.6s ease-in-out infinite,bannerPulse 1.6s ease-in-out infinite;
   }
   @keyframes wiggle{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+  @keyframes bannerPulse{0%,100%{scale:1}50%{scale:1.045}}
   #cakeStatus{font-size:19px;font-weight:800;color:#7b2d8b;min-height:28px}
   #relight{display:none;background:#fff;color:#e04a7a;box-shadow:0 8px 20px rgba(59,29,94,.18);font-size:16px;padding:11px 24px}
   /* photos */
@@ -82,7 +148,13 @@
     box-shadow:0 20px 44px rgba(59,29,94,.25);transform:rotate(-1.6deg);max-width:100%;
   }
   .photo-frame.alt{transform:rotate(1.6deg)}
-  .photo-frame img{display:block;width:min(76vw,360px);height:auto;max-height:56dvh;object-fit:contain;border-radius:14px;margin:0 auto;background:#f3e9ff}
+  .slide.active .photo-frame{animation:photoIn .85s cubic-bezier(.2,1.3,.4,1) .2s both}
+  @keyframes photoIn{from{opacity:0;transform:translateY(40px) scale(.88) rotate(4deg)}
+    to{opacity:1;transform:translateY(0) scale(1) rotate(-1.6deg)}}
+  .slide.active .photo-frame.alt{animation-name:photoInAlt}
+  @keyframes photoInAlt{from{opacity:0;transform:translateY(40px) scale(.88) rotate(-4deg)}
+    to{opacity:1;transform:translateY(0) scale(1) rotate(1.6deg)}}
+  .photo-frame img{display:block;width:min(76vw,360px);height:auto;max-height:50dvh;object-fit:contain;border-radius:14px;margin:0 auto;background:#f3e9ff}
   .photo-cap{font-size:clamp(22px,6.4vw,29px);font-weight:900;color:#3b1d5e;padding:12px 4px 8px}
   /* questions */
   textarea{
@@ -93,9 +165,26 @@
   textarea:focus{border-color:#ff5e8a}
   .qtext{font-size:clamp(23px,6.4vw,30px);font-weight:900;line-height:1.35}
   .hint{font-size:16px;font-weight:700;color:#8a63b8}
-  .scale-num{font-size:64px;font-weight:900;line-height:1;color:#e04a7a;min-height:70px}
+  .scale-num{font-size:58px;font-weight:900;line-height:1;color:#e04a7a;min-height:62px}
+  .scale-num.pop{animation:numPop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes numPop{0%{transform:scale(.55) rotate(-7deg)}60%{transform:scale(1.28) rotate(3deg)}100%{transform:scale(1)}}
+  .scale-wrap{position:relative;width:100%}
+  .funny-lane{position:relative;width:100%;height:114px;margin-top:12px}
+  #funnyLine{position:absolute;top:12px;left:0;width:min(272px,80vw);height:94px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,247,251,.94);border:3px dashed #ffb3cd;border-radius:20px;padding:10px 14px;
+    font-size:clamp(15.5px,4.4vw,18px);font-weight:800;line-height:1.3;color:#7b2d8b;
+    box-shadow:0 10px 24px rgba(59,29,94,.13);will-change:left}
+  #funnyLine.smooth{transition:left .38s cubic-bezier(.2,1.25,.35,1)}
+  #funnyLine::before{content:"";position:absolute;top:-10px;left:var(--arrow-x,50%);
+    width:15px;height:15px;background:#fff7fb;border-top:3px dashed #ffb3cd;border-left:3px dashed #ffb3cd;
+    border-radius:4px 0 0 0;transform:translateX(-50%) rotate(45deg)}
+  #funnyLine.smooth::before{transition:left .38s cubic-bezier(.2,1.25,.35,1)}
+  #funnyText{display:block}
+  #funnyText.pop{animation:funnyPop .5s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes funnyPop{0%{transform:scale(.82) rotate(-2.5deg);opacity:.3}60%{transform:scale(1.06) rotate(1.2deg);opacity:1}100%{transform:scale(1)}}
   .scale-num small{font-size:24px;color:#8a63b8}
-  input[type=range]{width:100%;height:14px;border-radius:99px;outline:none;-webkit-appearance:none;appearance:none;
+  input[type=range]{display:block;width:100%;height:14px;border-radius:99px;outline:none;-webkit-appearance:none;appearance:none;
     background:linear-gradient(90deg,#ffd23d,#ff9a3d,#ff5e8a,#7b4dff);cursor:pointer}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;
     background:#fff;border:5px solid #ff5e8a;box-shadow:0 6px 16px rgba(255,94,138,.5);cursor:pointer}
@@ -113,8 +202,10 @@
   #sendPrompt{font-size:17px;font-weight:800;color:#c2571b;min-height:26px}
   /* chrome: progress + nav */
   #progress{position:fixed;top:0;left:0;height:6px;z-index:50;width:0;
-    background:linear-gradient(90deg,#ff5e8a,#ff9a3d,#ffd23d,#3ddc84,#4db8ff,#7b4dff);
-    transition:width .5s;border-radius:0 99px 99px 0}
+    background:linear-gradient(90deg,#ff5e8a,#ff9a3d,#ffd23d,#3ddc84,#4db8ff,#7b4dff,#ff5e8a);
+    background-size:220% 100%;animation:shineText 3.5s linear infinite;
+    transition:width .65s cubic-bezier(.65,.05,.25,1);border-radius:0 99px 99px 0;
+    box-shadow:0 2px 12px rgba(255,94,138,.55)}
   #counter{position:fixed;top:16px;left:0;right:0;text-align:center;z-index:40;
     font-size:14px;font-weight:800;letter-spacing:2px;color:rgba(59,29,94,.55);pointer-events:none}
   #nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
@@ -123,11 +214,15 @@
     background:linear-gradient(transparent,rgba(255,255,255,.55) 45%)}
   #dots{display:flex;gap:6px}
   #dots span{width:8px;height:8px;border-radius:99px;background:rgba(59,29,94,.25);transition:all .3s}
-  #dots span.on{width:24px;background:#ff5e8a}
+  #dots span.on{width:26px;background:linear-gradient(90deg,#ff5e8a,#ff9a3d);box-shadow:0 3px 9px rgba(255,94,138,.5)}
   .nav-row{display:flex;justify-content:space-between;width:100%;max-width:520px}
   .nav-btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:999px;
     padding:15px 32px;font-size:18px;transition:transform .15s,opacity .2s}
-  .nav-btn:active{transform:scale(.96)}
+  .nav-btn:hover{transform:translateY(-2px) scale(1.03)}
+  .nav-btn:active{transform:scale(.94)}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
   #backBtn{background:rgba(255,255,255,.9);color:#7b4dff;box-shadow:0 6px 16px rgba(59,29,94,.15)}
   #backBtn:disabled{opacity:.35}
   #nextBtn{background:linear-gradient(90deg,#ff5e8a,#ff9a3d);color:#fff;box-shadow:0 10px 24px rgba(255,94,138,.45)}
@@ -138,6 +233,49 @@
     .photo-frame img{max-height:50dvh}
     textarea{min-height:110px}
   }
+
+  /* ---- cute polish ---- */
+  .float-heart{position:absolute;z-index:1;pointer-events:none;opacity:0;animation:heartFloat 5.5s ease-in infinite}
+  @keyframes heartFloat{0%{opacity:0;transform:translateY(26px) scale(.7) rotate(-8deg)}
+    18%{opacity:.95}70%{opacity:.8}
+    100%{opacity:0;transform:translateY(-120px) scale(1.1) rotate(10deg)}}
+  h1 .name{filter:drop-shadow(0 0 18px rgba(255,150,90,.65)) drop-shadow(0 4px 10px rgba(255,94,138,.35))}
+  .sticker{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
+    drop-shadow(0 -2px 0 #fff) drop-shadow(0 16px 20px rgba(59,29,94,.28))}
+  .caption{background:rgba(255,255,255,.72);border-radius:999px;padding:12px 22px;
+    box-shadow:0 8px 22px rgba(59,29,94,.13);backdrop-filter:blur(3px)}
+  .card{position:relative;background:linear-gradient(170deg,#fffdf6,#fff6ec);
+    border:2px solid rgba(255,200,160,.7);transform:rotate(-.6deg)}
+  .card::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:28px;
+    transform:translateX(-50%) rotate(-2deg);border-radius:3px;
+    background:rgba(255,214,165,.75);box-shadow:0 2px 6px rgba(59,29,94,.12)}
+  .card::after{content:"💛";position:absolute;right:16px;top:12px;font-size:20px;opacity:.85}
+  .card .sign{font-size:1.35em;letter-spacing:.5px}
+  .photo-frame{position:relative;padding-bottom:14px}
+  .photo-frame::before{content:"";position:absolute;top:-13px;left:24px;width:92px;height:27px;z-index:3;
+    transform:rotate(-7deg);border-radius:3px;background:rgba(255,214,165,.8);
+    box-shadow:0 2px 6px rgba(59,29,94,.14)}
+  .photo-frame::after{content:"💖";position:absolute;right:12px;bottom:8px;font-size:22px;
+    animation:twinkle 1.8s ease-in-out infinite}
+  .photo-cap{font-family:"Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif}
+  .q-dog{width:min(30vw,118px);max-height:17dvh}
+  textarea{box-shadow:0 10px 26px rgba(59,29,94,.12)}
+  textarea:focus{box-shadow:0 0 0 5px rgba(255,94,138,.22),0 12px 28px rgba(59,29,94,.14)}
+  .burst-heart{position:absolute;z-index:6;pointer-events:none;font-size:26px;
+    animation:burstUp 2.4s ease-out forwards}
+  @keyframes burstUp{0%{opacity:0;transform:translate(-50%,0) scale(.5)}
+    15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-190px) scale(1.25) rotate(var(--rot,0deg))}}
+  #counter{background:rgba(255,255,255,.55);width:max-content;margin:0 auto;
+    padding:3px 14px;border-radius:999px;backdrop-filter:blur(3px)}
+
+  /* video + simmi */
+  .photo-frame video{display:block;width:min(64vw,300px);height:auto;max-height:46dvh;aspect-ratio:9/16;object-fit:cover;border-radius:14px;margin:0 auto;background:#f3e9ff;cursor:pointer}
+  .sound-hint{position:absolute;right:22px;top:22px;z-index:4;background:rgba(59,29,94,.72);color:#fff;
+    font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px;pointer-events:none;transition:opacity .3s}
+  .video-frame.sound-on .sound-hint{opacity:0}
+  .simmi-slide .inner>*{animation-duration:1.15s}
+  .simmi-glow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%,rgba(255,214,140,.55),transparent 62%)}
 </style>
 </head>
 <body>
@@ -153,10 +291,17 @@
     <div class="dots-bg"></div>
     <span class="balloon" style="left:6%;top:12%">🎈</span>
     <span class="balloon" style="right:7%;top:16%;animation-delay:.8s">🎈</span>
+    <span class="sparkle" style="left:14%;top:30%">✨</span>
+    <span class="sparkle" style="right:13%;top:38%;animation-delay:.6s">⭐</span>
+    <span class="sparkle" style="left:10%;bottom:24%;animation-delay:1.1s">💖</span>
+    <span class="float-heart" style="left:16%;bottom:18%;font-size:24px">💗</span>
+    <span class="float-heart" style="right:15%;bottom:22%;font-size:20px;animation-delay:1.6s">💛</span>
+    <span class="float-heart" style="left:44%;bottom:12%;font-size:18px;animation-delay:3s">💖</span>
+    <span class="float-heart" style="right:34%;bottom:16%;font-size:16px;animation-delay:4.2s">✨</span>
     <div class="inner">
       <div class="kicker">A surprise, made just for you</div>
       <h1>Happy Birthday,<br><span class="name">Kichuu!</span> 🎉</h1>
-      <p class="lead">Heyy, this one is only for you 💛<br>I made this for you… don't skip anything, okay?</p>
+      <p class="lead">Heyy, this one is only for you 💛<br>I made this thinking of you… don't skip anything, okay?</p>
       <img class="sticker" src="assets/dog-corgi.webp" alt="A very smug dog" style="width:min(46vw,190px);max-height:30dvh">
       <button class="btn" id="confettiBtn">🎊 Shower me in confetti</button>
     </div>
@@ -167,15 +312,18 @@
     <div class="dots-bg"></div>
     <div class="inner" style="gap:14px">
       <h2>First, make a wish ✨</h2>
-      <div class="cake-wrap" id="cakeWrap">
+      <p class="hint">Close your eyes… I hope life gives you everything you wish for 💛</p>
+      <div class="cake-wrap hinting" id="cakeWrap">
         <img src="assets/cake.webp" alt="Birthday cake with five candles" loading="lazy" decoding="async">
         <div class="flame" style="left:34.1%"></div>
         <div class="flame" style="left:42.2%"></div>
         <div class="flame" style="left:50.1%"></div>
         <div class="flame" style="left:58.2%"></div>
         <div class="flame" style="left:66.1%"></div>
+        <div class="hold-hint" aria-hidden="true">👆</div>
       </div>
-      <div class="shake-banner">Shake the phone to blow the candles!</div>
+      <div class="blow-banner">Press and hold the cake to blow the candles! 👆</div>
+      <div class="blow-progress" id="blowProgress"><i></i></div>
       <div id="cakeStatus"></div>
       <button class="btn" id="relight">Light them again 🔥</button>
     </div>
@@ -187,10 +335,11 @@
     <span class="balloon" style="left:6%;top:9%;font-size:40px">💌</span>
     <div class="inner">
       <h2>A note for you, Kichuu</h2>
-      <div class="card">
+      <div class="card" style="font-size:clamp(16px,4.5vw,19px);line-height:1.6">
         <p>Happy birthday, Kichuu 💛</p>
-        <p style="margin-top:12px">I don't say this properly most days, so I'm saying it here — I'm really glad you are in my life. From 1st year to now, so many normal days became good days just because you were there.</p>
-        <p style="margin-top:12px">I hope this year gives you back even half the happiness you give everyone around you. Eat lots of cake today, okay? You have earned it. 🎂</p>
+        <p style="margin-top:12px">I don't say this properly most days, so today I will. Thank you for being part of my college life. From 1st year to 4th year, so many normal days became good days just because you were there.</p>
+        <p style="margin-top:12px">Your laughter, your support, just you being you — it meant more than I ever said. I don't know what college would have been without you, and honestly, I don't want to imagine it.</p>
+        <p style="margin-top:12px">I hope this year gives you back even half the happiness you give everyone around you. You deserve that, and much more. Eat lots of cake today, okay? 🎂</p>
         <div class="sign">— Akula</div>
       </div>
     </div>
@@ -202,7 +351,7 @@
     <div class="inner">
       <div class="kicker">Before the serious part…</div>
       <img class="sticker" src="assets/dog-corgi.webp" alt="Smirking corgi" loading="lazy" decoding="async">
-      <p class="caption">Me pretending I didn't plan a whole surprise for you 😌</p>
+      <p class="caption">Me pretending I didn't spend ages making this for you 😌💛</p>
     </div>
   </section>
 
@@ -210,7 +359,7 @@
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-shiba.webp" alt="Close-up shiba face" loading="lazy" decoding="async">
-      <p class="caption">You opening this like… wait, this is for me?? 👀</p>
+      <p class="caption">You opening this like… wait, all this is for me?? Yes. All for you 👀💛</p>
     </div>
   </section>
 
@@ -226,7 +375,7 @@
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-burger.webp" alt="White dog with a burger on its head" loading="lazy" decoding="async">
-      <p class="caption">Cake is great, but have you considered… burger hat? 🍔</p>
+      <p class="caption">For you, even a burger hat would look cute 🍔💛</p>
     </div>
   </section>
 
@@ -234,7 +383,7 @@
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-wink.webp" alt="Brown dog winking with tongue out" loading="lazy" decoding="async">
-      <p class="caption">This is me after wishing you a hundred times in my head 😜</p>
+      <p class="caption">Me, after wishing you happy birthday a hundred times in my head 😜💛</p>
     </div>
   </section>
 
@@ -242,11 +391,11 @@
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-dachshund.webp" alt="Dachshund giving side-eye" loading="lazy" decoding="async">
-      <p class="caption">That look when someone says “it's just a normal day” 🙄<br>Not today. Today is yours.</p>
+      <p class="caption">That look when someone says “it's just a normal day” 🙄<br>Not today. Today is yours, Kichuu 💛</p>
     </div>
   </section>
 
-  <!-- 10-11 College photos -->
+  <!-- College photos + videos -->
   <section class="slide" style="background:linear-gradient(160deg,#e6e0ff,#ffe3ef 60%,#fff3c9)">
     <div class="dots-bg"></div>
     <div class="inner">
@@ -255,6 +404,98 @@
         <img src="assets/photo-1st-year.webp" alt="Akula and Kichuu in 1st year of college" loading="lazy" decoding="async" style="aspect-ratio:720/1280">
         <div class="photo-cap">1st year of college</div>
       </div>
+      <p class="lead">This is where it all started…</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#e2f7e1 60%,#fff3c9)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>Doctor Kichuu, reporting! 🩺</h2>
+      <div class="photo-frame alt">
+        <img src="assets/photo-apron.webp" alt="Kichuu wearing her apron for the first time" loading="lazy" decoding="async" style="aspect-ratio:675/900">
+        <div class="photo-cap">First time wearing the apron 😂</div>
+      </div>
+      <p class="lead">Attitude full, experience loading… patients, please don't panic 😌💛</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#e6e0ff 60%,#d9f2ff)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>Just us 💛</h2>
+      <div class="photo-frame">
+        <img src="assets/photo-selfie.webp" alt="Akula and Kichuu taking a selfie outdoors" loading="lazy" decoding="async" style="aspect-ratio:900/507">
+        <div class="photo-cap">Us, just being us</div>
+      </div>
+      <p class="lead">No occasion, no reason — these are my favourite kind of days with you.</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#f3e0ff,#ffe9c9 60%,#ffe3ef)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>That day…</h2>
+      <div class="photo-frame alt">
+        <img src="assets/photo-group.webp" alt="Kichuu with friends at an event" loading="lazy" decoding="async" style="aspect-ratio:900/675">
+        <div class="photo-cap">You stole the whole frame ✨</div>
+      </div>
+      <p class="lead">Everyone came dressed up, but my eyes found you first. Obviously.</p>
+    </div>
+  </section>
+
+
+  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#ffe9c9 60%,#ffe3ef)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>Beach day 🌊</h2>
+      <div class="photo-frame">
+        <img src="assets/photo-beach.webp" alt="Akula and Kichuu at the beach in scrubs" loading="lazy" decoding="async" style="aspect-ratio:900/507">
+        <div class="photo-cap">Beach day in scrubs 😂🌊</div>
+      </div>
+      <p class="lead">Only we would go to the beach dressed like this… and honestly, I'd do it again with you 💛</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#e2f7e1,#d9f2ff 60%,#ffe3ef)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>That smile 😄💛</h2>
+      <div class="photo-frame alt video-frame">
+        <video src="assets/video-smile.mp4" poster="assets/video-smile-poster.webp" muted loop playsinline preload="none" aria-label="Kichuu walking and smiling"></video>
+        <span class="sound-hint">tap for sound 🔊</span>
+        <div class="photo-cap">Caught you smiling 👀</div>
+      </div>
+      <p class="lead">You tried to act normal… then that smile gave you away. My favourite view, honestly 💛</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#d9ffe9,#e2f7e1 60%,#fff3c9)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>Yoga Day 🧘‍♀️💚</h2>
+      <div class="photo-frame video-frame">
+        <video src="assets/video-yoga.mp4" poster="assets/video-yoga-poster.webp" muted loop playsinline preload="none" aria-label="Kichuu on a yoga mat on Yoga Day"></video>
+        <span class="sound-hint">tap for sound 🔊</span>
+        <div class="photo-cap">Green outfit, full focus…</div>
+      </div>
+      <p class="lead">Then you turned to the camera… yoga cancelled, smile won 😌💛</p>
+    </div>
+  </section>
+
+  <section class="slide simmi-slide" style="background:linear-gradient(160deg,#fff3e0,#ffe3ef 60%,#f3e0ff)">
+    <div class="dots-bg"></div>
+    <div class="simmi-glow"></div>
+    <span class="float-heart" style="left:15%;bottom:20%;font-size:22px">💛</span>
+    <span class="float-heart" style="right:14%;bottom:24%;font-size:19px;animation-delay:1.8s">🐾</span>
+    <span class="float-heart" style="left:45%;bottom:13%;font-size:17px;animation-delay:3.2s">💗</span>
+    <div class="inner">
+      <h2>Your favourite photo 💛</h2>
+      <div class="photo-frame alt">
+        <img src="assets/photo-simmi.webp" alt="Kichuu hugging Simmi" loading="lazy" decoding="async" style="aspect-ratio:640/900">
+        <div class="photo-cap">You and Simmi 🐾</div>
+      </div>
+      <p class="lead">Simmi may not be here anymore, but look at this smile… some love never really leaves us. Simmi will always be in your heart, and in this photo, forever 💛</p>
     </div>
   </section>
 
@@ -262,46 +503,57 @@
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>And now…</h2>
-      <div class="photo-frame alt">
+      <div class="photo-frame">
         <img src="assets/photo-4th-year.webp" alt="Akula and Kichuu in 4th year of college" loading="lazy" decoding="async" style="aspect-ratio:900/1200">
         <div class="photo-cap">4th year of college</div>
       </div>
-      <p class="lead">Same us. Just a little more grown up 💛</p>
+      <p class="lead">1st year to 4th year… and I'd choose this friendship again, every single time 💛</p>
     </div>
   </section>
 
-  <!-- 12 Question 1 -->
+  <!-- Question 1 -->
   <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#e6e0ff 60%,#ffe3ef)">
     <div class="dots-bg"></div>
     <div class="inner">
-      <div class="kicker">Two small questions</div>
+      <div class="kicker">Now, from my heart…</div>
+      <img class="sticker q-dog" src="assets/dog-wink.webp" alt="Winking dog" loading="lazy" decoding="async">
       <p class="qtext">If I hadn't been part of your life, do you think anything would have been different? Tell me honestly.</p>
       <textarea id="answer1" placeholder="Write as much as you want…"></textarea>
       <p class="hint">No limit. Take your time 💛</p>
     </div>
   </section>
 
-  <!-- 13 Question 2 -->
+  <!-- Question 2 -->
   <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#f3e0ff 60%,#d9f2ff)">
     <div class="dots-bg"></div>
     <div class="inner" style="gap:14px">
-      <div class="kicker">Last one</div>
+      <div class="kicker">Last one, promise 💛</div>
+      <img class="sticker q-dog" src="assets/dog-shiba.webp" alt="Curious shiba" loading="lazy" decoding="async" style="width:min(18vw,68px);max-height:9dvh">
       <p class="qtext">On a scale of 1 to 10, how special am I to you? And tell me why — no escaping this one 😄</p>
       <div class="scale-num"><span id="scaleVal">–</span><small> / 10</small></div>
-      <input type="range" id="scaleRange" min="1" max="10" step="1" value="5" aria-label="How special am I, from 1 to 10">
+      <div class="scale-wrap">
+        <input type="range" id="scaleRange" min="1" max="10" step="1" value="5" aria-label="How special am I, from 1 to 10">
+        <div class="funny-lane"><div id="funnyLine"><span id="funnyText">Slide it… I'm watching 👀</span></div></div>
+      </div>
       <div class="scale-btns" id="scaleBtns"></div>
-      <textarea id="answer2" placeholder="And why? Tell me properly…" style="min-height:110px"></textarea>
+      <textarea id="answer2" placeholder="And why? Tell me properly…" style="min-height:92px"></textarea>
     </div>
   </section>
 
-  <!-- 14 Finale -->
+  <!-- Finale -->
   <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffd9e8 55%,#e6e0ff)">
     <div class="dots-bg"></div>
     <span class="balloon" style="left:7%;top:12%">🎈</span>
     <span class="balloon" style="right:7%;top:14%;animation-delay:.6s">🎉</span>
+    <span class="sparkle" style="left:13%;top:34%">✨</span>
+    <span class="sparkle" style="right:12%;bottom:28%;animation-delay:.7s">💖</span>
+    <span class="float-heart" style="left:18%;bottom:20%;font-size:24px">💛</span>
+    <span class="float-heart" style="right:17%;bottom:24%;font-size:21px;animation-delay:1.4s">💗</span>
+    <span class="float-heart" style="left:46%;bottom:14%;font-size:18px;animation-delay:2.8s">💖</span>
     <div class="inner">
-      <h2>Okay, that's it! 💛</h2>
-      <p class="lead">Happy birthday once again, Kichuu.<br>Now send me your answers — they'll come to me on <b>WhatsApp</b>, you just tap send there.</p>
+      <h2>Thank you for being you 💛</h2>
+      <p class="lead">Once again, happy birthday, Kichuu. I'm really glad you were born — and even more glad our paths crossed in college 💛</p>
+      <p class="lead">Now send me your answers — they'll come to me on <b>WhatsApp</b>, you just tap send there.</p>
       <div id="sendPrompt"></div>
       <a class="btn send-btn" id="sendBtn" href="#" target="_blank" rel="noopener">Send my answers 💌</a>
       <p class="hint">Your answers go only to Akula.</p>
@@ -338,18 +590,27 @@
   function go(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     track.style.transform = 'translateX(' + (-cur * 100) + 'vw)';
+    slides.forEach((sl, j) => sl.classList.toggle('active', j === cur));
     dots.forEach((d, j) => d.classList.toggle('on', j === cur));
     counter.textContent = (cur + 1) + ' / ' + slides.length;
     progress.style.width = ((cur + 1) / slides.length * 100) + '%';
     backBtn.disabled = cur === 0;
     nextBtn.textContent = cur === 0 ? 'Unwrap 🎁' : (cur === slides.length - 1 ? 'Start again ↺' : 'Next →');
-    if (cur === slides.length - 1) refreshSend();
+    if (cur === slides.length - 1) { refreshSend(); if (typeof confetti === 'function') setTimeout(() => confetti(80), 350); }
     [cur + 1, cur + 2].forEach(j => {
       if (slides[j]) slides[j].querySelectorAll('img[loading="lazy"]').forEach(im => im.loading = 'eager');
     });
+    document.querySelectorAll('video').forEach(v => {
+      if (slides[cur].contains(v)) {
+        if (v.preload === 'none') v.preload = 'auto';
+        const pr = v.play(); if (pr) pr.catch(() => {});
+      } else { v.pause(); v.muted = true; v.closest('.video-frame')?.classList.remove('sound-on'); }
+    });
+    [cur + 1].forEach(j => {
+      if (slides[j]) slides[j].querySelectorAll('video').forEach(v => { if (v.preload === 'none') v.preload = 'metadata'; });
+    });
   }
   nextBtn.addEventListener('click', () => {
-    askMotion();
     go(cur === slides.length - 1 ? 0 : cur + 1);
   });
   backBtn.addEventListener('click', () => go(cur - 1));
@@ -363,7 +624,7 @@
     touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', e => {
-    if (touchX === null || e.target.closest('textarea,input,button,a,.flame')) return;
+    if (touchX === null || e.target.closest('textarea,input,button,a,.flame,#cakeWrap,.video-frame')) return;
     const dx = e.changedTouches[0].clientX - touchX;
     const dy = e.changedTouches[0].clientY - touchY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) go(cur + (dx < 0 ? 1 : -1));
@@ -382,6 +643,7 @@
       w: 7 + Math.random() * 7, h: 10 + Math.random() * 9,
       vy: 2.4 + Math.random() * 3.2, vx: -1.6 + Math.random() * 3.2,
       rot: Math.random() * Math.PI, vr: -.12 + Math.random() * .24,
+      round: Math.random() < .35,
       c: colors[i % colors.length]
     });
     if (!raf) tick();
@@ -390,61 +652,138 @@
     cx.clearRect(0, 0, cv.width, cv.height);
     pieces = pieces.filter(p => p.y < cv.height + 40);
     for (const p of pieces) {
-      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      p.vy += .035; p.x += p.vx + Math.sin((p.y + p.rot * 40) / 34) * .9; p.y += p.vy; p.rot += p.vr;
       cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
-      cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+      cx.fillStyle = p.c;
+      if (p.round) { cx.beginPath(); cx.arc(0, 0, p.w / 1.6, 0, 7); cx.fill(); }
+      else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cx.restore();
     }
     raf = pieces.length ? requestAnimationFrame(tick) : (cx.clearRect(0, 0, cv.width, cv.height), null);
   }
   document.getElementById('confettiBtn').addEventListener('click', () => confetti(160));
   setTimeout(() => confetti(90), 450);
 
-  /* candles + shake */
+  /* candles: press and hold to blow (no permissions, ever) */
   const flames = [...document.querySelectorAll('.flame')];
   const cakeStatus = document.getElementById('cakeStatus');
   const relight = document.getElementById('relight');
+  const cakeWrap = document.getElementById('cakeWrap');
+  const blowProgress = document.getElementById('blowProgress');
+  const blowBar = blowProgress.querySelector('i');
+  const HOLD_MS = 1800;
+  let holding = false, holdStart = 0, holdRaf = null, holdX = 0;
+  let suppressFlameClickUntil = 0;
+
+  function heartBurst() {
+    const host = cakeWrap.closest('.slide');
+    ['💛','💗','💖','✨','💛','💗'].forEach((h, i) => {
+      const el = document.createElement('span');
+      el.className = 'burst-heart'; el.textContent = h;
+      el.style.left = (28 + i * 9) + '%'; el.style.bottom = '34%';
+      el.style.setProperty('--dx', ((i % 3) - 1) * 46 + 'px');
+      el.style.setProperty('--rot', ((i % 3) - 1) * 22 + 'deg');
+      el.style.animationDelay = (i * .14) + 's';
+      host.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    });
+  }
   function candlesLit() { return flames.some(f => !f.classList.contains('out')); }
   function checkCandles() {
     if (!candlesLit()) {
-      cakeStatus.textContent = 'You did it! Happy birthdayyy 🎉';
+      cakeWrap.classList.add('done');
+      cakeWrap.classList.remove('hinting');
+      cakeStatus.textContent = 'You did it! Wish made? I hope it comes true 💛';
+      heartBurst();
       relight.style.display = 'inline-block';
       confetti(170);
     }
   }
+  function resetHoldVisuals() {
+    cakeWrap.classList.remove('holding');
+    cakeWrap.style.setProperty('--blow', 0);
+    blowBar.style.width = '0%';
+    blowProgress.classList.remove('on');
+    flames.forEach(f => { f.style.transform = ''; f.style.opacity = ''; f.style.filter = ''; });
+  }
   function blowAll() {
     if (!candlesLit()) return;
+    resetHoldVisuals();
     flames.forEach((f, i) => setTimeout(() => { f.classList.add('out'); checkCandles(); }, i * 110));
   }
+  function paintHold(p) {
+    cakeWrap.style.setProperty('--blow', p.toFixed(3));
+    blowBar.style.width = (p * 100).toFixed(1) + '%';
+    flames.forEach((f, i) => {
+      if (f.classList.contains('out')) return;
+      const jitter = Math.sin(Date.now() / 45 + i * 2.1) * (2 + p * 9);
+      const sx = 1 - p * .52, sy = 1 - p * .72;
+      f.style.transform = 'scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ') rotate(' +
+        (-p * 16 + jitter).toFixed(1) + 'deg) translateX(' + (p * 7).toFixed(1) + 'px)';
+      f.style.opacity = (1 - p * .35).toFixed(3);
+      f.style.filter = 'drop-shadow(0 0 ' + Math.round(12 - p * 8) + 'px rgba(255,170,40,' +
+        (0.95 - p * .55).toFixed(2) + '))';
+    });
+    cakeStatus.textContent = p < .45 ? 'Blowww… keep holding! 🌬️' : 'Almost there… don\'t let go! 💨';
+  }
+  function holdTick() {
+    if (!holding) return;
+    const p = Math.min(1, (Date.now() - holdStart) / HOLD_MS);
+    paintHold(p);
+    if (p >= 1) {
+      holding = false;
+      suppressFlameClickUntil = Date.now() + 600;
+      blowAll();
+      return;
+    }
+    holdRaf = requestAnimationFrame(holdTick);
+  }
+  function endHold(finished) {
+    if (!holding) return;
+    holding = false;
+    cancelAnimationFrame(holdRaf);
+    if (Date.now() - holdStart > 250) suppressFlameClickUntil = Date.now() + 600;
+    if (finished) { blowAll(); return; }
+    /* released early: flames spring back to full */
+    cakeWrap.classList.remove('holding');
+    cakeWrap.classList.add('recovering');
+    cakeWrap.style.setProperty('--blow', 0);
+    blowBar.style.width = '0%';
+    blowProgress.classList.remove('on');
+    flames.forEach(f => { f.style.transform = ''; f.style.opacity = ''; f.style.filter = ''; });
+    if (candlesLit()) cakeStatus.textContent = 'So close! Hold a little longer 💛';
+    setTimeout(() => cakeWrap.classList.remove('recovering'), 520);
+  }
+  cakeWrap.addEventListener('pointerdown', e => {
+    if (!candlesLit() || holding) return;
+    e.preventDefault();
+    holding = true;
+    holdStart = Date.now();
+    holdX = e.clientX;
+    cakeWrap.classList.remove('recovering');
+    cakeWrap.classList.add('holding');
+    blowProgress.classList.add('on');
+    try { cakeWrap.setPointerCapture(e.pointerId); } catch (err) {}
+    holdTick();
+  });
+  cakeWrap.addEventListener('pointermove', e => {
+    /* silent fallback: a fast swipe across the cake also blows them out */
+    if (holding && Math.abs(e.clientX - holdX) > 110) endHold(true);
+  });
+  cakeWrap.addEventListener('pointerup', () => endHold(false));
+  cakeWrap.addEventListener('pointercancel', () => endHold(false));
+  cakeWrap.addEventListener('contextmenu', e => e.preventDefault());
   flames.forEach(f => f.addEventListener('click', e => {
-    e.stopPropagation(); askMotion();
+    e.stopPropagation();
+    if (Date.now() < suppressFlameClickUntil) return;
     f.classList.add('out'); checkCandles();
   }));
-  document.getElementById('cakeWrap').addEventListener('click', askMotion);
   relight.addEventListener('click', () => {
     flames.forEach(f => f.classList.remove('out'));
+    cakeWrap.classList.remove('done');
+    cakeWrap.classList.add('hinting');
+    resetHoldVisuals();
     cakeStatus.textContent = ''; relight.style.display = 'none';
-  });
-  let motionAsked = false;
-  function askMotion() {
-    if (motionAsked) return; motionAsked = true;
-    try {
-      if (typeof DeviceMotionEvent !== 'undefined' &&
-          typeof DeviceMotionEvent.requestPermission === 'function') {
-        DeviceMotionEvent.requestPermission().catch(() => {});
-      }
-    } catch (e) { /* silent fallback: tapping flames */ }
-  }
-  let lastShake = 0, lastAcc = null;
-  addEventListener('devicemotion', e => {
-    if (cur !== CAKE_SLIDE || !candlesLit()) return;
-    const a = e.accelerationIncludingGravity;
-    if (!a || a.x === null) return;
-    if (lastAcc) {
-      const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
-      const now = Date.now();
-      if (d > 42 && now - lastShake > 700) { lastShake = now; blowAll(); }
-    }
-    lastAcc = { x: a.x, y: a.y, z: a.z };
   });
 
   /* scale */
@@ -455,16 +794,56 @@
   for (let i = 1; i <= 10; i++) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = i;
-    b.addEventListener('click', () => setRating(i));
+    b.addEventListener('click', () => setRating(i, true));
     scaleBtns.appendChild(b);
   }
-  function setRating(v) {
+  const FUNNY = {
+    1: 'ONE?! Okay, dramatic faint loading… 😵 (kidding, slide it up 😄)',
+    2: 'Two? Even the dog memes are judging you now 🐶👀',
+    3: 'Three… my heart just did a small buffering circle ⏳💔',
+    4: 'Four? That\'s like giving biryani only 4 stars. Suspicious 🍛🤨',
+    5: 'Five — exactly half. Half special, half drama queen package 😌',
+    6: 'Six! Okay okay, we are warming up now 🔥',
+    7: 'Seven! Certified special, with extra cheese 🧀✨',
+    8: 'Eight!! Screenshot this, I\'m framing it 📸💛',
+    9: 'NINE?! Almost perfect — who is taking my 1 mark? 😤💖',
+    10: 'TEN!!! Full marks, no notes, I\'m doing a happy dance 🕺🎉💛'
+  };
+  const funnyLine = document.getElementById('funnyLine');
+  const funnyText = document.getElementById('funnyText');
+  const scaleNum = document.querySelector('.scale-num');
+  /* Bubble sits below the slider thumb and follows it. Thumb is 38px,
+     so its centre travels from 19px to (trackWidth - 19px). The bubble
+     is clamped inside the track; the arrow offsets to keep pointing
+     at the thumb at values 1 and 10. */
+  function positionFunny(v, smooth) {
+    const trackW = scaleRange.offsetWidth;
+    const bubbleW = funnyLine.offsetWidth;
+    if (!trackW || !bubbleW) return;
+    const thumbX = 19 + ((v - 1) / 9) * (trackW - 38);
+    const left = Math.max(0, Math.min(thumbX - bubbleW / 2, trackW - bubbleW));
+    const arrowX = Math.max(20, Math.min(thumbX - left, bubbleW - 20));
+    funnyLine.classList.toggle('smooth', !!smooth);
+    funnyLine.style.left = left + 'px';
+    funnyLine.style.setProperty('--arrow-x', arrowX + 'px');
+  }
+  function setRating(v, smooth) {
     rating = v;
     scaleVal.textContent = v;
     scaleRange.value = v;
     [...scaleBtns.children].forEach((b, j) => b.classList.toggle('on', j === v - 1));
+    funnyText.textContent = FUNNY[v];
+    positionFunny(v, smooth);
+    [funnyText, scaleNum].forEach(el => {
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    });
+    if (v === 10) confetti(90);
   }
-  scaleRange.addEventListener('input', () => setRating(+scaleRange.value));
+  /* Tight tracking while dragging the thumb; smooth glide on button taps. */
+  scaleRange.addEventListener('pointerdown', () => funnyLine.classList.remove('smooth'));
+  scaleRange.addEventListener('input', () => setRating(+scaleRange.value, false));
+  window.addEventListener('resize', () => positionFunny(rating === null ? 5 : rating, false));
+  requestAnimationFrame(() => positionFunny(5, false));
 
   /* finale / WhatsApp */
   const answer1 = document.getElementById('answer1');
@@ -472,9 +851,9 @@
   const sendBtn = document.getElementById('sendBtn');
   const sendPrompt = document.getElementById('sendPrompt');
   function missing() {
-    if (!answer1.value.trim()) return { slide: 11, msg: 'One small thing — answer the first question first 💛' };
-    if (rating === null) return { slide: 12, msg: 'Pick a number on the scale first 😄' };
-    if (!answer2.value.trim()) return { slide: 12, msg: 'And tell me why — no escaping this one 😄' };
+    if (!answer1.value.trim()) return { slide: 18, msg: 'One small thing — answer the first question first 💛' };
+    if (rating === null) return { slide: 19, msg: 'Pick a number on the scale first 😄' };
+    if (!answer2.value.trim()) return { slide: 19, msg: 'And tell me why — no escaping this one 😄' };
     return null;
   }
   function refreshSend() {
@@ -491,6 +870,14 @@
       '2) How special are you to me: ' + rating + ' / 10\n' +
       'Why: ' + answer2.value.trim();
     sendBtn.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+  });
+
+  document.querySelectorAll('.video-frame video').forEach(v => {
+    v.addEventListener('click', () => {
+      v.muted = !v.muted;
+      v.closest('.video-frame').classList.toggle('sound-on', !v.muted);
+      if (v.paused) { const pr = v.play(); if (pr) pr.catch(() => {}); }
+    });
   });
 
   const startAt = parseInt((location.hash.match(/slide=(\d+)/) || [])[1], 10);
