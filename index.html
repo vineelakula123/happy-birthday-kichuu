@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, Kichuu 🎂</title>
+<meta name="description" content="A little birthday surprise for Kichuu 🎂">
+<meta name="theme-color" content="#ffd9e8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<link rel="preload" as="image" href="assets/dog-corgi.webp">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:#3b1d5e;background:#ffd9e8;
+  }
+  #track{display:flex;height:100dvh;transition:transform .55s cubic-bezier(.65,.05,.25,1)}
+  .slide{
+    flex:0 0 100%;height:100dvh;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:64px 24px 128px;
+  }
+  .slide::before,.slide::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+  .slide::before{width:340px;height:340px;top:-130px;right:-110px;background:rgba(255,255,255,.35)}
+  .slide::after{width:280px;height:280px;bottom:-120px;left:-100px;background:rgba(255,255,255,.28)}
+  .dots-bg{
+    position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.85) 2.2px,transparent 2.6px);
+    background-size:34px 34px;
+  }
+  .inner{position:relative;z-index:2;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .kicker{font-size:14px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#c2571b}
+  h1{font-size:clamp(42px,12vw,64px);line-height:1.05;font-weight:900;color:#3b1d5e}
+  h1 .name{background:linear-gradient(90deg,#ff5e8a,#ff9a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:clamp(30px,8.5vw,42px);line-height:1.12;font-weight:900}
+  p.lead{font-size:clamp(18px,5vw,21px);line-height:1.55;color:#5a3d85;font-weight:600}
+  .btn{
+    border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:999px;
+    padding:16px 34px;font-size:19px;color:#fff;
+    background:linear-gradient(90deg,#ff5e8a,#ff9a3d);
+    box-shadow:0 10px 24px rgba(255,94,138,.45);
+    transition:transform .15s;
+  }
+  .btn:active{transform:scale(.96)}
+  .balloon{position:absolute;font-size:54px;z-index:1;animation:float 3.4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+  .sticker{width:min(62vw,270px);max-height:44dvh;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(59,29,94,.25))}
+  .caption{font-size:clamp(20px,5.6vw,25px);font-weight:800;line-height:1.4;color:#3b1d5e;max-width:420px}
+  .card{
+    background:rgba(255,255,255,.78);border-radius:28px;padding:28px 24px;
+    box-shadow:0 16px 40px rgba(59,29,94,.16);backdrop-filter:blur(4px);
+    font-size:clamp(17px,4.8vw,20px);line-height:1.65;font-weight:600;color:#4a2c75;text-align:left;
+  }
+  .card .sign{text-align:right;font-weight:900;color:#e04a7a;margin-top:14px;font-size:1.1em}
+  /* cake */
+  .cake-wrap{position:relative;width:min(78vw,340px);border-radius:30px;overflow:hidden;
+    box-shadow:0 20px 44px rgba(59,29,94,.28);line-height:0}
+  .cake-wrap img{width:100%;height:auto;display:block}
+  .flame{
+    position:absolute;width:22px;height:34px;margin-left:-11px;top:2.2%;
+    background:radial-gradient(ellipse at 50% 78%,#fff6c9 0%,#ffd23d 34%,#ff8a2a 68%,rgba(255,90,40,0) 100%);
+    border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    transform-origin:50% 92%;cursor:pointer;z-index:3;
+    filter:drop-shadow(0 0 12px rgba(255,170,40,.95)) drop-shadow(0 0 30px rgba(255,130,30,.55));
+    animation:flick .22s ease-in-out infinite alternate;
+    transition:opacity .35s,transform .35s;
+  }
+  @keyframes flick{from{transform:scale(1) rotate(-2.5deg)}to{transform:scale(1.1,1.16) rotate(2.5deg)}}
+  .flame.out{opacity:0;transform:scale(.2) translateY(8px);pointer-events:none;animation:none}
+  .shake-banner{
+    font-size:clamp(21px,6vw,27px);font-weight:900;color:#fff;
+    background:linear-gradient(90deg,#7b4dff,#ff5e8a);border-radius:999px;padding:13px 24px;
+    box-shadow:0 10px 24px rgba(123,77,255,.4);animation:wiggle 1.6s ease-in-out infinite;
+  }
+  @keyframes wiggle{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+  #cakeStatus{font-size:19px;font-weight:800;color:#7b2d8b;min-height:28px}
+  #relight{display:none;background:#fff;color:#e04a7a;box-shadow:0 8px 20px rgba(59,29,94,.18);font-size:16px;padding:11px 24px}
+  /* photos */
+  .photo-frame{
+    background:#fff;padding:12px 12px 8px;border-radius:24px;
+    box-shadow:0 20px 44px rgba(59,29,94,.25);transform:rotate(-1.6deg);max-width:100%;
+  }
+  .photo-frame.alt{transform:rotate(1.6deg)}
+  .photo-frame img{display:block;width:min(76vw,360px);height:auto;max-height:56dvh;object-fit:contain;border-radius:14px;margin:0 auto;background:#f3e9ff}
+  .photo-cap{font-size:clamp(22px,6.4vw,29px);font-weight:900;color:#3b1d5e;padding:12px 4px 8px}
+  /* questions */
+  textarea{
+    width:100%;min-height:150px;max-height:34dvh;resize:vertical;border:3px solid #ffb3cd;border-radius:22px;
+    padding:16px;font-family:inherit;font-size:18px;font-weight:600;color:#3b1d5e;background:rgba(255,255,255,.92);
+    outline:none;line-height:1.5;
+  }
+  textarea:focus{border-color:#ff5e8a}
+  .qtext{font-size:clamp(23px,6.4vw,30px);font-weight:900;line-height:1.35}
+  .hint{font-size:16px;font-weight:700;color:#8a63b8}
+  .scale-num{font-size:64px;font-weight:900;line-height:1;color:#e04a7a;min-height:70px}
+  .scale-num small{font-size:24px;color:#8a63b8}
+  input[type=range]{width:100%;height:14px;border-radius:99px;outline:none;-webkit-appearance:none;appearance:none;
+    background:linear-gradient(90deg,#ffd23d,#ff9a3d,#ff5e8a,#7b4dff);cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;
+    background:#fff;border:5px solid #ff5e8a;box-shadow:0 6px 16px rgba(255,94,138,.5);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid #ff5e8a;cursor:pointer}
+  .scale-btns{display:flex;gap:6px;justify-content:space-between;width:100%}
+  .scale-btns button{
+    flex:1;aspect-ratio:1;max-height:46px;border:none;border-radius:14px;cursor:pointer;font-family:inherit;
+    font-size:17px;font-weight:900;background:rgba(255,255,255,.85);color:#7b4dff;
+    box-shadow:0 4px 10px rgba(59,29,94,.12);transition:transform .12s,background .12s,color .12s;
+  }
+  .scale-btns button.on{background:linear-gradient(135deg,#ff5e8a,#ff9a3d);color:#fff;transform:scale(1.14)}
+  /* finale */
+  .send-btn{font-size:22px;padding:19px 40px;background:linear-gradient(90deg,#1eb85c,#128c4a);
+    box-shadow:0 12px 28px rgba(18,140,74,.45);text-decoration:none;display:inline-block}
+  #sendPrompt{font-size:17px;font-weight:800;color:#c2571b;min-height:26px}
+  /* chrome: progress + nav */
+  #progress{position:fixed;top:0;left:0;height:6px;z-index:50;width:0;
+    background:linear-gradient(90deg,#ff5e8a,#ff9a3d,#ffd23d,#3ddc84,#4db8ff,#7b4dff);
+    transition:width .5s;border-radius:0 99px 99px 0}
+  #counter{position:fixed;top:16px;left:0;right:0;text-align:center;z-index:40;
+    font-size:14px;font-weight:800;letter-spacing:2px;color:rgba(59,29,94,.55);pointer-events:none}
+  #nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
+    padding:10px 18px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:12px;align-items:center;
+    background:linear-gradient(transparent,rgba(255,255,255,.55) 45%)}
+  #dots{display:flex;gap:6px}
+  #dots span{width:8px;height:8px;border-radius:99px;background:rgba(59,29,94,.25);transition:all .3s}
+  #dots span.on{width:24px;background:#ff5e8a}
+  .nav-row{display:flex;justify-content:space-between;width:100%;max-width:520px}
+  .nav-btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:999px;
+    padding:15px 32px;font-size:18px;transition:transform .15s,opacity .2s}
+  .nav-btn:active{transform:scale(.96)}
+  #backBtn{background:rgba(255,255,255,.9);color:#7b4dff;box-shadow:0 6px 16px rgba(59,29,94,.15)}
+  #backBtn:disabled{opacity:.35}
+  #nextBtn{background:linear-gradient(90deg,#ff5e8a,#ff9a3d);color:#fff;box-shadow:0 10px 24px rgba(255,94,138,.45)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+  @media (max-height:640px){
+    .slide{padding-top:48px;padding-bottom:112px}
+    .sticker{max-height:38dvh}
+    .photo-frame img{max-height:50dvh}
+    textarea{min-height:110px}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="counter"></div>
+<canvas id="confetti"></canvas>
+
+<main id="track">
+
+  <!-- 1 Opening -->
+  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#ffd9e8 55%,#ffe9c9)">
+    <div class="dots-bg"></div>
+    <span class="balloon" style="left:6%;top:12%">🎈</span>
+    <span class="balloon" style="right:7%;top:16%;animation-delay:.8s">🎈</span>
+    <div class="inner">
+      <div class="kicker">A surprise, made just for you</div>
+      <h1>Happy Birthday,<br><span class="name">Kichuu!</span> 🎉</h1>
+      <p class="lead">Heyy, this one is only for you 💛<br>I made this for you… don't skip anything, okay?</p>
+      <img class="sticker" src="assets/dog-corgi.webp" alt="A very smug dog" style="width:min(46vw,190px);max-height:30dvh">
+      <button class="btn" id="confettiBtn">🎊 Shower me in confetti</button>
+    </div>
+  </section>
+
+  <!-- 2 Cake -->
+  <section class="slide" style="background:linear-gradient(160deg,#ffe0e6,#f7c8d0 60%,#ffd9c9)">
+    <div class="dots-bg"></div>
+    <div class="inner" style="gap:14px">
+      <h2>First, make a wish ✨</h2>
+      <div class="cake-wrap" id="cakeWrap">
+        <img src="assets/cake.webp" alt="Birthday cake with five candles" loading="lazy" decoding="async">
+        <div class="flame" style="left:34.1%"></div>
+        <div class="flame" style="left:42.2%"></div>
+        <div class="flame" style="left:50.1%"></div>
+        <div class="flame" style="left:58.2%"></div>
+        <div class="flame" style="left:66.1%"></div>
+      </div>
+      <div class="shake-banner">Shake the phone to blow the candles!</div>
+      <div id="cakeStatus"></div>
+      <button class="btn" id="relight">Light them again 🔥</button>
+    </div>
+  </section>
+
+  <!-- 3 Message -->
+  <section class="slide" style="background:linear-gradient(160deg,#e6e0ff,#d9f2ff 60%,#ffe3ef)">
+    <div class="dots-bg"></div>
+    <span class="balloon" style="left:6%;top:9%;font-size:40px">💌</span>
+    <div class="inner">
+      <h2>A note for you, Kichuu</h2>
+      <div class="card">
+        <p>Happy birthday, Kichuu 💛</p>
+        <p style="margin-top:12px">I don't say this properly most days, so I'm saying it here — I'm really glad you are in my life. From 1st year to now, so many normal days became good days just because you were there.</p>
+        <p style="margin-top:12px">I hope this year gives you back even half the happiness you give everyone around you. Eat lots of cake today, okay? You have earned it. 🎂</p>
+        <div class="sign">— Akula</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-9 Dog memes -->
+  <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffe3b3 60%,#ffd9e8)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <div class="kicker">Before the serious part…</div>
+      <img class="sticker" src="assets/dog-corgi.webp" alt="Smirking corgi" loading="lazy" decoding="async">
+      <p class="caption">Me pretending I didn't plan a whole surprise for you 😌</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#c9e7ff 60%,#e6e0ff)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <img class="sticker" src="assets/dog-shiba.webp" alt="Close-up shiba face" loading="lazy" decoding="async">
+      <p class="caption">You opening this like… wait, this is for me?? 👀</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#e2f7e1,#c9f2d9 60%,#d9f2ff)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <img class="sticker" src="assets/dog-masked.webp" alt="Small dog in a black mask holding scissors" loading="lazy" decoding="async">
+      <p class="caption">I came to steal one thing today — your smile. No returns. 😏</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#ffd9c9 60%,#fff3c9)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <img class="sticker" src="assets/dog-burger.webp" alt="White dog with a burger on its head" loading="lazy" decoding="async">
+      <p class="caption">Cake is great, but have you considered… burger hat? 🍔</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#f3e0ff,#ffd9e8 60%,#ffe9c9)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <img class="sticker" src="assets/dog-wink.webp" alt="Brown dog winking with tongue out" loading="lazy" decoding="async">
+      <p class="caption">This is me after wishing you a hundred times in my head 😜</p>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#d9ffe9,#d9f2ff 60%,#e6e0ff)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <img class="sticker" src="assets/dog-dachshund.webp" alt="Dachshund giving side-eye" loading="lazy" decoding="async">
+      <p class="caption">That look when someone says “it's just a normal day” 🙄<br>Not today. Today is yours.</p>
+    </div>
+  </section>
+
+  <!-- 10-11 College photos -->
+  <section class="slide" style="background:linear-gradient(160deg,#e6e0ff,#ffe3ef 60%,#fff3c9)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>Look how far we've come</h2>
+      <div class="photo-frame">
+        <img src="assets/photo-1st-year.webp" alt="Akula and Kichuu in 1st year of college" loading="lazy" decoding="async" style="aspect-ratio:720/1280">
+        <div class="photo-cap">1st year of college</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background:linear-gradient(160deg,#ffe9c9,#ffd9e8 60%,#e6e0ff)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>And now…</h2>
+      <div class="photo-frame alt">
+        <img src="assets/photo-4th-year.webp" alt="Akula and Kichuu in 4th year of college" loading="lazy" decoding="async" style="aspect-ratio:900/1200">
+        <div class="photo-cap">4th year of college</div>
+      </div>
+      <p class="lead">Same us. Just a little more grown up 💛</p>
+    </div>
+  </section>
+
+  <!-- 12 Question 1 -->
+  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#e6e0ff 60%,#ffe3ef)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <div class="kicker">Two small questions</div>
+      <p class="qtext">If I hadn't been part of your life, do you think anything would have been different? Tell me honestly.</p>
+      <textarea id="answer1" placeholder="Write as much as you want…"></textarea>
+      <p class="hint">No limit. Take your time 💛</p>
+    </div>
+  </section>
+
+  <!-- 13 Question 2 -->
+  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#f3e0ff 60%,#d9f2ff)">
+    <div class="dots-bg"></div>
+    <div class="inner" style="gap:14px">
+      <div class="kicker">Last one</div>
+      <p class="qtext">On a scale of 1 to 10, how special am I to you? And tell me why — no escaping this one 😄</p>
+      <div class="scale-num"><span id="scaleVal">–</span><small> / 10</small></div>
+      <input type="range" id="scaleRange" min="1" max="10" step="1" value="5" aria-label="How special am I, from 1 to 10">
+      <div class="scale-btns" id="scaleBtns"></div>
+      <textarea id="answer2" placeholder="And why? Tell me properly…" style="min-height:110px"></textarea>
+    </div>
+  </section>
+
+  <!-- 14 Finale -->
+  <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffd9e8 55%,#e6e0ff)">
+    <div class="dots-bg"></div>
+    <span class="balloon" style="left:7%;top:12%">🎈</span>
+    <span class="balloon" style="right:7%;top:14%;animation-delay:.6s">🎉</span>
+    <div class="inner">
+      <h2>Okay, that's it! 💛</h2>
+      <p class="lead">Happy birthday once again, Kichuu.<br>Now send me your answers — they'll come to me on <b>WhatsApp</b>, you just tap send there.</p>
+      <div id="sendPrompt"></div>
+      <a class="btn send-btn" id="sendBtn" href="#" target="_blank" rel="noopener">Send my answers 💌</a>
+      <p class="hint">Your answers go only to Akula.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav id="nav">
+  <div id="dots"></div>
+  <div class="nav-row">
+    <button class="nav-btn" id="backBtn">← Back</button>
+    <button class="nav-btn" id="nextBtn">Unwrap 🎁</button>
+  </div>
+</nav>
+
+<script>
+  /* Owner: put the WhatsApp number here, country code first, digits only. */
+  const WHATSAPP_NUMBER = "917702339588";
+
+  const track = document.getElementById('track');
+  const slides = [...track.children];
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsBox = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const CAKE_SLIDE = 1;
+  let cur = 0;
+
+  slides.forEach(() => dotsBox.appendChild(document.createElement('span')));
+  const dots = [...dotsBox.children];
+
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    track.style.transform = 'translateX(' + (-cur * 100) + 'vw)';
+    dots.forEach((d, j) => d.classList.toggle('on', j === cur));
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+    progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+    backBtn.disabled = cur === 0;
+    nextBtn.textContent = cur === 0 ? 'Unwrap 🎁' : (cur === slides.length - 1 ? 'Start again ↺' : 'Next →');
+    if (cur === slides.length - 1) refreshSend();
+    [cur + 1, cur + 2].forEach(j => {
+      if (slides[j]) slides[j].querySelectorAll('img[loading="lazy"]').forEach(im => im.loading = 'eager');
+    });
+  }
+  nextBtn.addEventListener('click', () => {
+    askMotion();
+    go(cur === slides.length - 1 ? 0 : cur + 1);
+  });
+  backBtn.addEventListener('click', () => go(cur - 1));
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => {
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null || e.target.closest('textarea,input,button,a,.flame')) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) go(cur + (dx < 0 ? 1 : -1));
+    touchX = null;
+  }, { passive: true });
+
+  /* confetti */
+  const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+  let pieces = [], raf = null;
+  function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', sizeCanvas); sizeCanvas();
+  function confetti(n) {
+    const colors = ['#ff5e8a', '#ff9a3d', '#ffd23d', '#3ddc84', '#4db8ff', '#7b4dff'];
+    for (let i = 0; i < (n || 130); i++) pieces.push({
+      x: Math.random() * cv.width, y: -30 - Math.random() * cv.height * .35,
+      w: 7 + Math.random() * 7, h: 10 + Math.random() * 9,
+      vy: 2.4 + Math.random() * 3.2, vx: -1.6 + Math.random() * 3.2,
+      rot: Math.random() * Math.PI, vr: -.12 + Math.random() * .24,
+      c: colors[i % colors.length]
+    });
+    if (!raf) tick();
+  }
+  function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    pieces = pieces.filter(p => p.y < cv.height + 40);
+    for (const p of pieces) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+      cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+    }
+    raf = pieces.length ? requestAnimationFrame(tick) : (cx.clearRect(0, 0, cv.width, cv.height), null);
+  }
+  document.getElementById('confettiBtn').addEventListener('click', () => confetti(160));
+  setTimeout(() => confetti(90), 450);
+
+  /* candles + shake */
+  const flames = [...document.querySelectorAll('.flame')];
+  const cakeStatus = document.getElementById('cakeStatus');
+  const relight = document.getElementById('relight');
+  function candlesLit() { return flames.some(f => !f.classList.contains('out')); }
+  function checkCandles() {
+    if (!candlesLit()) {
+      cakeStatus.textContent = 'You did it! Happy birthdayyy 🎉';
+      relight.style.display = 'inline-block';
+      confetti(170);
+    }
+  }
+  function blowAll() {
+    if (!candlesLit()) return;
+    flames.forEach((f, i) => setTimeout(() => { f.classList.add('out'); checkCandles(); }, i * 110));
+  }
+  flames.forEach(f => f.addEventListener('click', e => {
+    e.stopPropagation(); askMotion();
+    f.classList.add('out'); checkCandles();
+  }));
+  document.getElementById('cakeWrap').addEventListener('click', askMotion);
+  relight.addEventListener('click', () => {
+    flames.forEach(f => f.classList.remove('out'));
+    cakeStatus.textContent = ''; relight.style.display = 'none';
+  });
+  let motionAsked = false;
+  function askMotion() {
+    if (motionAsked) return; motionAsked = true;
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' &&
+          typeof DeviceMotionEvent.requestPermission === 'function') {
+        DeviceMotionEvent.requestPermission().catch(() => {});
+      }
+    } catch (e) { /* silent fallback: tapping flames */ }
+  }
+  let lastShake = 0, lastAcc = null;
+  addEventListener('devicemotion', e => {
+    if (cur !== CAKE_SLIDE || !candlesLit()) return;
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x === null) return;
+    if (lastAcc) {
+      const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
+      const now = Date.now();
+      if (d > 42 && now - lastShake > 700) { lastShake = now; blowAll(); }
+    }
+    lastAcc = { x: a.x, y: a.y, z: a.z };
+  });
+
+  /* scale */
+  let rating = null;
+  const scaleVal = document.getElementById('scaleVal');
+  const scaleRange = document.getElementById('scaleRange');
+  const scaleBtns = document.getElementById('scaleBtns');
+  for (let i = 1; i <= 10; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = i;
+    b.addEventListener('click', () => setRating(i));
+    scaleBtns.appendChild(b);
+  }
+  function setRating(v) {
+    rating = v;
+    scaleVal.textContent = v;
+    scaleRange.value = v;
+    [...scaleBtns.children].forEach((b, j) => b.classList.toggle('on', j === v - 1));
+  }
+  scaleRange.addEventListener('input', () => setRating(+scaleRange.value));
+
+  /* finale / WhatsApp */
+  const answer1 = document.getElementById('answer1');
+  const answer2 = document.getElementById('answer2');
+  const sendBtn = document.getElementById('sendBtn');
+  const sendPrompt = document.getElementById('sendPrompt');
+  function missing() {
+    if (!answer1.value.trim()) return { slide: 11, msg: 'One small thing — answer the first question first 💛' };
+    if (rating === null) return { slide: 12, msg: 'Pick a number on the scale first 😄' };
+    if (!answer2.value.trim()) return { slide: 12, msg: 'And tell me why — no escaping this one 😄' };
+    return null;
+  }
+  function refreshSend() {
+    const m = missing();
+    sendPrompt.textContent = m ? m.msg : 'All done? Tap below 💌';
+  }
+  sendBtn.addEventListener('click', e => {
+    const m = missing();
+    if (m) { e.preventDefault(); sendPrompt.textContent = m.msg; go(m.slide); return; }
+    const text =
+      'Heyy, I finished your birthday surprise 🎂💛\n\n' +
+      '1) If you hadn\'t been part of my life, would anything have been different?\n' +
+      answer1.value.trim() + '\n\n' +
+      '2) How special are you to me: ' + rating + ' / 10\n' +
+      'Why: ' + answer2.value.trim();
+    sendBtn.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+  });
+
+  const startAt = parseInt((location.hash.match(/slide=(\d+)/) || [])[1], 10);
+  if (!isNaN(startAt) && startAt > 1) {
+    track.style.transition = 'none';
+    go(startAt - 1);
+    requestAnimationFrame(() => requestAnimationFrame(() => track.style.transition = ''));
+  } else go(0);
+</script>
+</body>
+</html>
