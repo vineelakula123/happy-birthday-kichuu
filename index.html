@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Happy Birthday, Kichuu 🎂</title>
 <meta name="description" content="A little birthday surprise for Kichuu 🎂">
 <meta name="theme-color" content="#1a0f2e">
@@ -905,6 +905,29 @@
       -webkit-mask-image:none;mask-image:none}
     .filmstrip-track{animation:none}
   }
+
+  /* ---- zoom-reload fix + tap photo view ---- */
+  body,.slide{touch-action:manipulation}
+  textarea{touch-action:auto}
+  input[type=range]{touch-action:pan-y}
+  .filmstrip{touch-action:pan-x}
+  button{touch-action:manipulation}
+  .photo-frame img:not(.photo-dog){cursor:zoom-in}
+  .zoom-hint{flex-shrink:0;margin-top:2px;background:rgba(255,210,61,.16);
+    color:#ffd23d;border:1px solid rgba(255,210,61,.45);border-radius:999px;
+    padding:3px 12px;font-size:12px;font-weight:800;letter-spacing:.02em;
+    pointer-events:none}
+  #lightbox{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;
+    padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    background:rgba(8,3,20,.94);touch-action:manipulation}
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:96vw;max-height:80dvh;width:auto;height:auto;
+    object-fit:contain;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  #lightboxCap{color:#fff6ec;font-size:19px;font-weight:800;text-align:center}
+  #lightboxClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;
+    width:46px;height:46px;border:none;border-radius:50%;cursor:pointer;
+    background:rgba(255,246,236,.14);color:#fff6ec;font-size:24px;line-height:1}
 </style>
 </head>
 <body>
@@ -1524,6 +1547,12 @@
 
 </main>
 
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo view">
+  <button type="button" id="lightboxClose" aria-label="Close photo">✕</button>
+  <img id="lightboxImg" alt="">
+  <p id="lightboxCap"></p>
+</div>
+
 <nav id="nav">
   <div id="dots"></div>
   <div class="nav-row">
@@ -1543,6 +1572,22 @@
   const bgFloat = document.getElementById('bgFloat');
   const CAKE_SLIDE = 2;
   let cur = 0;
+
+  /* Restore place + answers if the browser reloads anyway (zoom/memory). */
+  const STATE_KEY = 'kichuu-state-v1';
+  function saveState() {
+    try {
+      const a1 = document.getElementById('answer1');
+      const a2 = document.getElementById('answer2');
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({
+        cur: cur,
+        answer1: a1 ? a1.value : '',
+        answer2: a2 ? a2.value : '',
+        rating: rating,
+        hugDone: hugDone
+      }));
+    } catch (_) {}
+  }
 
   slides.forEach(() => dotsBox.appendChild(document.createElement('span')));
   const dots = [...dotsBox.children];
@@ -1631,6 +1676,7 @@
     counter.textContent = (cur + 1) + ' / ' + slides.length;
     progress.style.width = ((cur + 1) / slides.length * 100) + '%';
     backBtn.disabled = cur === 0;
+    saveState();
     nextBtn.textContent = cur === 0 ? 'Unwrap 🎁' : (cur === slides.length - 1 ? 'Start again ↺' : 'Next →');
     if (cur === slides.length - 1) { refreshSend(); if (typeof confetti === 'function') setTimeout(() => confetti(80), 350); }
     [cur + 1, cur + 2].forEach(j => {
@@ -1653,14 +1699,23 @@
   backBtn.addEventListener('click', () => go(cur - 1));
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'TEXTAREA') return;
+    if (lightboxOpen) { if (e.key === 'Escape') closeLightbox(); return; }
     if (e.key === 'ArrowRight') go(cur + 1);
     if (e.key === 'ArrowLeft') go(cur - 1);
   });
   let touchX = null, touchY = null;
+  /* Block pinch-zoom (it makes iOS reload this page); tap photo view instead. */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev =>
+    document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
   document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) { touchX = null; return; }
     touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', e => {
+    if (lightboxOpen) { touchX = null; return; }
     if (touchX === null || e.target.closest('textarea,input,button,a,.flame,#cakeWrap,.video-frame')) return;
     const dx = e.changedTouches[0].clientX - touchX;
     const dy = e.changedTouches[0].clientY - touchY;
@@ -1824,6 +1879,7 @@
     hugBtn.textContent = 'This hug is real. Collect it when we meet 💛';
     hugStatus.textContent = 'Hug delivered 💛';
     hugDone = true;
+    saveState();
     suppressHugClickUntil = Date.now() + 600;
     heartBurst(hugBtn.closest('.slide'), '18%');
     setTimeout(() => heartBurst(hugBtn.closest('.slide'), '26%'), 220);
@@ -2040,7 +2096,7 @@
     funnyLine.style.left = left + 'px';
     funnyLine.style.setProperty('--arrow-x', arrowX + 'px');
   }
-  function setRating(v, smooth) {
+  function setRating(v, smooth, quiet) {
     rating = v;
     scaleVal.textContent = v;
     scaleRange.value = v;
@@ -2050,7 +2106,8 @@
     [funnyText, scaleNum].forEach(el => {
       el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     });
-    if (v === 10) confetti(90);
+    if (v === 10 && !quiet) confetti(90);
+    saveState();
   }
   /* Tight tracking while dragging the thumb; smooth glide on button taps. */
   scaleRange.addEventListener('pointerdown', () => funnyLine.classList.remove('smooth'));
@@ -2216,10 +2273,64 @@
     });
   })();
 
+  /* Tap photo view: fullscreen lightbox, tap anywhere / X closes. */
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCap = document.getElementById('lightboxCap');
+  let lightboxOpen = false;
+  function openLightbox(img) {
+    const frame = img.closest('.photo-frame');
+    const cap = frame ? frame.querySelector('.photo-cap') : null;
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || '';
+    lightboxCap.textContent = cap ? cap.textContent.trim() : '';
+    lightboxCap.style.display = lightboxCap.textContent ? '' : 'none';
+    lightbox.classList.add('open');
+    lightboxOpen = true;
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxOpen = false;
+    lightboxImg.removeAttribute('src');
+  }
+  lightbox.addEventListener('click', closeLightbox);
+  document.querySelectorAll('.photo-frame:not(.video-frame)').forEach(frame => {
+    const img = frame.querySelector('img:not(.photo-dog)');
+    if (!img) return;
+    const hint = document.createElement('span');
+    hint.className = 'zoom-hint';
+    hint.textContent = 'Tap photo view';
+    frame.appendChild(hint);
+    img.addEventListener('click', () => openLightbox(img));
+  });
+
+  /* Save answers as she types; restore everything after any reload. */
+  [answer1, answer2].forEach(a => a.addEventListener('input', saveState));
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); } catch (_) {}
+  if (saved) {
+    if (saved.answer1) answer1.value = saved.answer1;
+    if (saved.answer2) answer2.value = saved.answer2;
+    if (saved.rating >= 1 && saved.rating <= 10) setRating(saved.rating, false, true);
+    if (saved.hugDone) {
+      hugDone = true;
+      paintHug(1);
+      hugBtn.classList.add('done');
+      hugBtn.setAttribute('aria-pressed', 'true');
+      hugBtn.textContent = 'This hug is real. Collect it when we meet 💛';
+      hugStatus.textContent = 'Hug delivered 💛';
+    }
+  }
   const startAt = parseInt((location.hash.match(/slide=(\d+)/) || [])[1], 10);
-  if (!isNaN(startAt) && startAt > 1) {
+  const restoreAt = (!isNaN(startAt) && startAt > 1) ? startAt - 1
+    : (saved && saved.cur > 0 ? Math.min(saved.cur, slides.length - 1) : 0);
+  if (restoreAt > 0) {
+    giftOpened = true;
+    giftBox.classList.add('open');
+    giftBox.setAttribute('aria-label', 'Gift unwrapped');
+    giftHint.textContent = 'Yayyy! 🎉💛';
     track.style.transition = 'none';
-    go(startAt - 1);
+    go(restoreAt);
     requestAnimationFrame(() => requestAnimationFrame(() => track.style.transition = ''));
   } else go(0);
 </script>
