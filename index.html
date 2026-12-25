@@ -685,6 +685,32 @@
   .tw-cur.done{animation:twFade .9s ease forwards}
   @keyframes twBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
   @keyframes twFade{to{opacity:0}}
+
+  /* ---- floating hearts + sparkles background (behind content) ---- */
+  #bgFloat{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+  #bgFloat span{position:absolute;left:var(--x);bottom:-44px;font-size:var(--s);line-height:1;
+    opacity:0;pointer-events:none;user-select:none;
+    animation:bgRise var(--d) linear var(--delay) infinite}
+  #bgFloat .bg-spark{color:#ffe9a8;text-shadow:0 0 10px rgba(255,210,61,.65)}
+  @keyframes bgRise{
+    0%{opacity:0;transform:translate3d(0,0,0) rotate(-7deg) scale(.85)}
+    12%{opacity:var(--o)}
+    50%{transform:translate3d(var(--drift),-58dvh,0) rotate(6deg) scale(1)}
+    86%{opacity:var(--o)}
+    100%{opacity:0;transform:translate3d(calc(var(--drift) * -0.6),-116dvh,0) rotate(-5deg) scale(1.06)}
+  }
+  @media (prefers-reduced-motion:reduce){#bgFloat{display:none}}
+
+  /* ---- tap-anywhere tiny heart burst ---- */
+  .tap-heart{position:fixed;z-index:45;pointer-events:none;user-select:none;
+    line-height:1;transform:translate(-50%,-50%);
+    animation:tapHeart .85s ease-out forwards;will-change:transform,opacity}
+  @keyframes tapHeart{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0deg)}
+    18%{opacity:1}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--dy))) scale(1.05) rotate(var(--rot))}
+  }
+  @media (prefers-reduced-motion:reduce){.tap-heart{display:none}}
 </style>
 </head>
 <body>
@@ -692,6 +718,25 @@
 <div id="progress"></div>
 <div id="counter"></div>
 <canvas id="confetti"></canvas>
+
+<div id="bgFloat" aria-hidden="true">
+  <span style="--x:4%;--s:20px;--o:.30;--d:17s;--delay:-3s;--drift:22px">💗</span>
+  <span class="bg-spark" style="--x:10%;--s:15px;--o:.42;--d:13s;--delay:-8s;--drift:-16px">✨</span>
+  <span style="--x:16%;--s:15px;--o:.22;--d:21s;--delay:-12s;--drift:18px">💛</span>
+  <span class="bg-spark" style="--x:23%;--s:12px;--o:.34;--d:15s;--delay:-5s;--drift:14px">✦</span>
+  <span style="--x:30%;--s:24px;--o:.18;--d:23s;--delay:-16s;--drift:-24px">💖</span>
+  <span class="bg-spark" style="--x:37%;--s:14px;--o:.30;--d:14s;--delay:-10s;--drift:18px">⭐</span>
+  <span style="--x:44%;--s:16px;--o:.24;--d:19s;--delay:-6s;--drift:-18px">💗</span>
+  <span class="bg-spark" style="--x:51%;--s:12px;--o:.38;--d:12s;--delay:-2s;--drift:15px">✨</span>
+  <span style="--x:58%;--s:21px;--o:.20;--d:22s;--delay:-14s;--drift:24px">💛</span>
+  <span class="bg-spark" style="--x:64%;--s:15px;--o:.32;--d:16s;--delay:-9s;--drift:-15px">✦</span>
+  <span style="--x:71%;--s:15px;--o:.27;--d:18s;--delay:-4s;--drift:17px">💖</span>
+  <span class="bg-spark" style="--x:77%;--s:13px;--o:.40;--d:13s;--delay:-11s;--drift:-19px">✨</span>
+  <span style="--x:83%;--s:23px;--o:.24;--d:20s;--delay:-7s;--drift:21px">💗</span>
+  <span class="bg-spark" style="--x:88%;--s:14px;--o:.30;--d:15s;--delay:-13s;--drift:-14px">⭐</span>
+  <span style="--x:92%;--s:16px;--o:.30;--d:17s;--delay:-15s;--drift:-20px">💛</span>
+  <span class="bg-spark" style="--x:96%;--s:12px;--o:.36;--d:14s;--delay:-6s;--drift:-12px">✦</span>
+</div>
 
 <main id="track">
 
@@ -1155,6 +1200,7 @@
   const dotsBox = document.getElementById('dots');
   const counter = document.getElementById('counter');
   const progress = document.getElementById('progress');
+  const bgFloat = document.getElementById('bgFloat');
   const CAKE_SLIDE = 2;
   let cur = 0;
 
@@ -1239,6 +1285,7 @@
     cur = Math.max(0, Math.min(slides.length - 1, i));
     track.style.transform = 'translateX(' + (-cur * 100) + 'vw)';
     slides.forEach((sl, j) => sl.classList.toggle('active', j === cur));
+    slides[cur].prepend(bgFloat);
     typeHeading(slides[cur]);
     dots.forEach((d, j) => d.classList.toggle('on', j === cur));
     counter.textContent = (cur + 1) + ' / ' + slides.length;
@@ -1694,6 +1741,30 @@
       if (v.paused) { const pr = v.play(); if (pr) pr.catch(() => {}); }
     });
   });
+
+  /* Tiny heart burst wherever she taps — purely decorative, never blocks */
+  const tapReduced = matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('pointerdown', e => {
+    if (tapReduced.matches) return;
+    if (e.target.closest('textarea, input, select')) return;
+    const hearts = ['💗','💛','💖','✨'];
+    const n = 5 + Math.floor(Math.random() * 3); /* 5-7 */
+    for (let i = 0; i < n; i++) {
+      const h = document.createElement('span');
+      h.className = 'tap-heart';
+      h.setAttribute('aria-hidden', 'true');
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = e.clientX + 'px';
+      h.style.top = e.clientY + 'px';
+      h.style.fontSize = (13 + Math.random() * 10) + 'px';
+      h.style.setProperty('--dx', (Math.random() * 72 - 36) + 'px');
+      h.style.setProperty('--dy', (44 + Math.random() * 42) + 'px');
+      h.style.setProperty('--rot', (Math.random() * 44 - 22) + 'deg');
+      h.addEventListener('animationend', () => h.remove(), { once: true });
+      setTimeout(() => h.remove(), 1000); /* cleanup safety */
+      document.body.appendChild(h);
+    }
+  }, { passive: true });
 
   const startAt = parseInt((location.hash.match(/slide=(\d+)/) || [])[1], 10);
   if (!isNaN(startAt) && startAt > 1) {
