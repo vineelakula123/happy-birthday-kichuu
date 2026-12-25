@@ -870,6 +870,41 @@
     .memory-text .memory-big{font-size:18.5px}
     .memory-win{font-size:16px}
   }
+
+  /* ---- photo strip: all moments, one straight line ---- */
+  .strip-slide{padding-left:0;padding-right:0}
+  .strip-slide .inner{max-width:none;width:100%}
+  .strip-slide h2,.strip-slide .lead{padding-inline:46px}
+  .filmstrip{width:100%;overflow:hidden;padding:14px 0 10px;
+    background:rgba(10,4,28,.55);border-top:2px dashed rgba(255,210,61,.55);
+    border-bottom:2px dashed rgba(255,210,61,.55);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .filmstrip-track{display:flex;gap:14px;width:max-content;padding:0 7px;
+    animation:stripScroll 55s linear infinite;will-change:transform}
+  .filmstrip:hover .filmstrip-track,.filmstrip:active .filmstrip-track,
+  .filmstrip:focus-within .filmstrip-track{animation-play-state:paused}
+  @keyframes stripScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .strip-item{flex:0 0 auto;width:138px;background:#fff8ee;border-radius:10px;
+    padding:7px 7px 6px;box-shadow:0 10px 22px rgba(0,0,0,.45);transform:none}
+  .strip-item img{display:block;width:100%;height:150px;object-fit:cover;
+    border-radius:6px;background:#241243}
+  .strip-item figcaption{margin-top:6px;font-size:12.5px;font-weight:800;
+    line-height:1.2;color:#5a3d85;text-align:center;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  @media (max-height:800px){
+    .strip-item{width:122px}.strip-item img{height:128px}
+    .filmstrip{padding:10px 0 8px}
+  }
+  @media (max-height:680px){
+    .strip-item{width:108px}.strip-item img{height:108px}
+    .strip-item figcaption{font-size:11.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .filmstrip{overflow-x:auto;-webkit-overflow-scrolling:touch;
+      -webkit-mask-image:none;mask-image:none}
+    .filmstrip-track{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -1376,6 +1411,48 @@
         <div class="tl-row"><div class="tl-dot">3rd</div><div class="tl-card"><b>3rd year</b><span>You stayed. You understood me, even when I didn't explain properly</span></div></div>
         <div class="tl-row"><div class="tl-dot">4th</div><div class="tl-card"><b>4th year</b><span>And now… if college started again, I'd find you first. Every time 💛</span></div></div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- Photo strip: all moments, one straight line -->
+  <section class="slide strip-slide" style="background:linear-gradient(160deg,#12082e,#3b1663 55%,#57122f)">
+    <div class="dots-bg"></div>
+    <span class="sparkle" style="left:11%;top:15%">✨</span>
+    <span class="sparkle" style="right:12%;top:20%;animation-delay:.6s">💖</span>
+    <span class="float-heart" style="left:13%;bottom:17%;font-size:20px">💛</span>
+    <span class="float-heart" style="right:14%;bottom:21%;font-size:18px;animation-delay:1.4s">💗</span>
+    <div class="inner">
+      <h2>All our moments, one line 💛</h2>
+      <div class="filmstrip" aria-label="Photo strip of all our moments">
+        <div class="filmstrip-track">
+          <figure class="strip-item"><img src="assets/photo-childhood-1.webp" alt="Little Kichuu 🥹" loading="lazy" decoding="async"><figcaption>Little Kichuu 🥹</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-childhood-2.webp" alt="Champion 🏆" loading="lazy" decoding="async"><figcaption>Champion 🏆</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-1st-year.webp" alt="1st year 💛" loading="lazy" decoding="async"><figcaption>1st year 💛</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-4th-year.webp" alt="4th year 💛" loading="lazy" decoding="async"><figcaption>4th year 💛</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-apron.webp" alt="Doctor Kichuu 🩺" loading="lazy" decoding="async"><figcaption>Doctor Kichuu 🩺</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-selfie.webp" alt="Just us 💛" loading="lazy" decoding="async"><figcaption>Just us 💛</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-group.webp" alt="That day ✨" loading="lazy" decoding="async"><figcaption>That day ✨</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-beach.webp" alt="Beach day 🌊" loading="lazy" decoding="async"><figcaption>Beach day 🌊</figcaption></figure>
+          <figure class="strip-item"><img src="assets/video-smile-poster.webp" alt="That smile 😄" loading="lazy" decoding="async"><figcaption>That smile 😄</figcaption></figure>
+          <figure class="strip-item"><img src="assets/video-yoga-poster.webp" alt="Yoga Day 🧘‍♀️" loading="lazy" decoding="async"><figcaption>Yoga Day 🧘‍♀️</figcaption></figure>
+          <figure class="strip-item"><img src="assets/video-biker-poster.webp" alt="Biker Kichuu 🏍️" loading="lazy" decoding="async"><figcaption>Biker Kichuu 🏍️</figcaption></figure>
+          <figure class="strip-item"><img src="assets/photo-simmi.webp" alt="You &amp; Simmi 🐾" loading="lazy" decoding="async"><figcaption>You &amp; Simmi 🐾</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-childhood-1.webp" alt="" loading="lazy" decoding="async"><figcaption>Little Kichuu 🥹</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-childhood-2.webp" alt="" loading="lazy" decoding="async"><figcaption>Champion 🏆</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-1st-year.webp" alt="" loading="lazy" decoding="async"><figcaption>1st year 💛</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-4th-year.webp" alt="" loading="lazy" decoding="async"><figcaption>4th year 💛</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-apron.webp" alt="" loading="lazy" decoding="async"><figcaption>Doctor Kichuu 🩺</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-selfie.webp" alt="" loading="lazy" decoding="async"><figcaption>Just us 💛</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-group.webp" alt="" loading="lazy" decoding="async"><figcaption>That day ✨</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-beach.webp" alt="" loading="lazy" decoding="async"><figcaption>Beach day 🌊</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/video-smile-poster.webp" alt="" loading="lazy" decoding="async"><figcaption>That smile 😄</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/video-yoga-poster.webp" alt="" loading="lazy" decoding="async"><figcaption>Yoga Day 🧘‍♀️</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/video-biker-poster.webp" alt="" loading="lazy" decoding="async"><figcaption>Biker Kichuu 🏍️</figcaption></figure>
+          <figure class="strip-item" aria-hidden="true"><img src="assets/photo-simmi.webp" alt="" loading="lazy" decoding="async"><figcaption>You &amp; Simmi 🐾</figcaption></figure>
+        </div>
+      </div>
+      <p class="lead">Every photo, one story — you 💛</p>
     </div>
   </section>
 
@@ -1988,9 +2065,9 @@
   const sendPrompt = document.getElementById('sendPrompt');
   let sending = false, sentOnce = false;
   function missing() {
-    if (!answer1.value.trim()) return { slide: 29, msg: 'One small thing — answer the first question first 💛' };
-    if (rating === null) return { slide: 30, msg: 'Pick a number on the scale first 😄' };
-    if (!answer2.value.trim()) return { slide: 30, msg: 'And tell me why — no escaping this one 😄' };
+    if (!answer1.value.trim()) return { slide: 30, msg: 'One small thing — answer the first question first 💛' };
+    if (rating === null) return { slide: 31, msg: 'Pick a number on the scale first 😄' };
+    if (!answer2.value.trim()) return { slide: 31, msg: 'And tell me why — no escaping this one 😄' };
     return null;
   }
   function refreshSend() {
