@@ -686,6 +686,53 @@
   #complimentCount{min-height:22px;font-size:15px;font-weight:800;color:#cdbcf0}
   #complimentBtn:disabled{opacity:.72;cursor:default}
 
+  /* ---- specific memory: how we met ---- */
+  .memory-card{position:relative;width:100%;overflow:hidden;text-align:center;
+    padding:30px 25px 27px;border-radius:28px;color:#ffe3ef;
+    background:
+      radial-gradient(circle at 16% 0%,rgba(255,210,61,.20),transparent 34%),
+      radial-gradient(circle at 88% 12%,rgba(255,94,138,.24),transparent 36%),
+      linear-gradient(165deg,rgba(48,24,82,.96),rgba(31,14,51,.97) 58%,rgba(61,22,48,.96));
+    border:2px solid rgba(255,210,61,.52);
+    box-shadow:0 22px 50px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.14)}
+  .memory-card::before{content:"";position:absolute;inset:9px;border-radius:21px;pointer-events:none;
+    border:1.5px dashed rgba(255,143,179,.34)}
+  .memory-controller{position:relative;z-index:1;width:76px;height:76px;margin:0 auto 15px;
+    display:flex;align-items:center;justify-content:center;font-size:43px;line-height:1;border-radius:24px;
+    background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05));
+    border:1.5px solid rgba(255,233,168,.48);
+    box-shadow:0 14px 30px rgba(0,0,0,.42),0 0 24px rgba(255,94,138,.28);
+    animation:memoryBob 2.8s ease-in-out infinite}
+  @keyframes memoryBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+  .memory-kicker{position:relative;z-index:1;display:inline-block;margin-bottom:15px;padding:6px 13px;
+    border-radius:999px;background:rgba(255,210,61,.13);border:1px solid rgba(255,210,61,.42);
+    color:#ffe9a8;font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+  .memory-text{position:relative;z-index:1;display:flex;flex-direction:column;gap:13px;
+    font-size:clamp(17px,4.8vw,21px);font-weight:700;line-height:1.52}
+  .memory-text p{margin:0}
+  .memory-text .memory-big{font-size:clamp(21px,6vw,27px);font-weight:900;line-height:1.38;color:#fff6ec}
+  .memory-text strong{color:#ffd23d;font-weight:950}
+  .memory-win{position:relative;z-index:1;margin-top:18px;padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.15);font-size:clamp(18px,5.2vw,23px);
+    font-weight:900;line-height:1.45;color:#ffe3ef}
+  .pixel-heart{position:absolute;z-index:1;color:#ff8fb3;line-height:1;pointer-events:none;
+    text-shadow:2px 0 0 rgba(255,210,61,.72),0 2px 0 rgba(123,77,255,.65);
+    animation:memorySparkle 2.4s ease-in-out infinite}
+  .pixel-heart.ph1{left:18px;top:17px;font-size:18px}
+  .pixel-heart.ph2{right:20px;top:25px;font-size:14px;animation-delay:.7s;color:#ffd23d}
+  .pixel-heart.ph3{left:23px;bottom:20px;font-size:13px;animation-delay:1.15s;color:#ffe9a8}
+  .pixel-heart.ph4{right:18px;bottom:17px;font-size:19px;animation-delay:.35s}
+  @keyframes memorySparkle{0%,100%{opacity:.45;transform:scale(.82) rotate(-5deg)}
+    50%{opacity:1;transform:scale(1.14) rotate(6deg)}}
+  @media (max-height:700px){
+    .memory-card{padding:22px 21px 20px}.memory-controller{width:62px;height:62px;margin-bottom:10px;font-size:36px;border-radius:20px}
+    .memory-kicker{margin-bottom:10px}.memory-text{gap:9px;font-size:16px;line-height:1.42}
+    .memory-text .memory-big{font-size:21px}.memory-win{margin-top:12px;padding-top:11px;font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .memory-controller,.pixel-heart{animation:none}
+  }
+
   /* ---- timeline 1st to 4th year ---- */
   .timeline{position:relative;width:100%;display:flex;flex-direction:column;gap:11px;text-align:left;padding-left:6px}
   .timeline::before{content:"";position:absolute;left:29px;top:24px;bottom:24px;width:3px;border-radius:3px;
@@ -1202,6 +1249,32 @@
       <div class="compliment-card"><div id="complimentText" aria-live="polite">Ready, Kichuu? 💛</div></div>
       <div id="complimentCount"></div>
       <button type="button" class="btn" id="complimentBtn">Tap for a compliment 💛</button>
+    </div>
+  </section>
+
+  <!-- Specific memory: how we met -->
+  <section class="slide" style="background:linear-gradient(160deg,#12082e,#3b1663 52%,#57122f)">
+    <div class="dots-bg"></div>
+    <span class="sparkle" style="left:11%;top:15%">✨</span>
+    <span class="sparkle" style="right:12%;top:20%;animation-delay:.6s">💖</span>
+    <span class="float-heart" style="left:13%;bottom:17%;font-size:20px">💛</span>
+    <span class="float-heart" style="right:14%;bottom:21%;font-size:18px;animation-delay:1.4s">💗</span>
+    <div class="inner">
+      <h2>Remember how we met? 🎮💛</h2>
+      <div class="memory-card">
+        <span class="pixel-heart ph1" aria-hidden="true">♥</span>
+        <span class="pixel-heart ph2" aria-hidden="true">✦</span>
+        <span class="pixel-heart ph3" aria-hidden="true">✦</span>
+        <span class="pixel-heart ph4" aria-hidden="true">♥</span>
+        <div class="memory-controller" aria-hidden="true">🎮</div>
+        <div class="memory-kicker">Player 2 found</div>
+        <div class="memory-text">
+          <p>It wasn't a big moment. It was just a game.</p>
+          <p class="memory-big">Literally, <strong>a game made us like this.</strong></p>
+          <p>And look at us now — 1st year to 4th year, and you're still my favourite person to have beside me.</p>
+        </div>
+        <p class="memory-win">Some people win games.<br>I found you. <strong>That was my win 💛</strong></p>
+      </div>
     </div>
   </section>
 
@@ -1832,9 +1905,9 @@
   const sendPrompt = document.getElementById('sendPrompt');
   let sending = false, sentOnce = false;
   function missing() {
-    if (!answer1.value.trim()) return { slide: 25, msg: 'One small thing — answer the first question first 💛' };
-    if (rating === null) return { slide: 26, msg: 'Pick a number on the scale first 😄' };
-    if (!answer2.value.trim()) return { slide: 26, msg: 'And tell me why — no escaping this one 😄' };
+    if (!answer1.value.trim()) return { slide: 26, msg: 'One small thing — answer the first question first 💛' };
+    if (rating === null) return { slide: 27, msg: 'Pick a number on the scale first 😄' };
+    if (!answer2.value.trim()) return { slide: 27, msg: 'And tell me why — no escaping this one 😄' };
     return null;
   }
   function refreshSend() {
