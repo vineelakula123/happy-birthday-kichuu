@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Happy Birthday, Kichuu 🎂</title>
 <meta name="description" content="A little birthday surprise for Kichuu 🎂">
-<meta name="theme-color" content="#ffd9e8">
+<meta name="theme-color" content="#1a0f2e">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
 <link rel="preload" as="image" href="assets/dog-corgi.webp">
 <style>
@@ -580,6 +581,59 @@
     .heart-btn{flex-basis:47px;width:47px;height:47px;font-size:29px}
     .reason-card{height:47px;font-size:14px;padding:6px 12px;line-height:1.3}
   }
+
+  /* ---- rich dark theme (forced) ---- */
+  :root{color-scheme:dark}
+  body{color:#fff6ec;background:#1a0f2e}
+  .slide::before{background:rgba(255,94,138,.16)}
+  .slide::after{background:rgba(255,176,61,.12)}
+  .dots-bg{opacity:.55;background-image:radial-gradient(rgba(255,255,255,.16) 2.2px,transparent 2.6px)}
+  .kicker{color:#ffb03d}
+  h1,h2,.qtext{color:#fff6ec;text-shadow:0 4px 22px rgba(0,0,0,.45)}
+  p.lead{color:#e8dcff}
+  .caption{background:rgba(16,8,36,.58);color:#fff6ec;border:1px solid rgba(255,179,205,.35)}
+  .card{background:linear-gradient(170deg,rgba(46,29,82,.92),rgba(30,18,56,.94));color:#f3eaff;border-color:rgba(255,179,205,.4);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .card .sign{color:#ff8fb3}
+  .photo-frame{background:#221c30;box-shadow:0 22px 48px rgba(0,0,0,.55)}
+  .photo-frame img,.photo-frame video{background:#171126}
+  .photo-cap{color:#fff6ec}
+  textarea{background:rgba(14,8,32,.88);color:#fff6ec;border-color:#7b4dff}
+  textarea::placeholder{color:#b8a6d9}
+  textarea:focus{border-color:#ff5e8a}
+  .hint{color:#cdbcf0}
+  .scale-num{color:#ff8fb3}
+  .scale-num small{color:#cdbcf0}
+  #funnyLine{background:#241640;color:#ffe3ef;border-color:#ff8fb3;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+  #funnyLine::before{background:#241640;border-color:#ff8fb3}
+  .scale-btns button{background:rgba(255,255,255,.13);color:#e8dcff;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .scale-btns button.on{color:#fff}
+  #sendPrompt{color:#ffb03d}
+  #hugBtn{background:rgba(24,14,48,.92);color:#fff6ec;border-color:#ff8fb3}
+  #hugBtn::before{background:linear-gradient(90deg,#7a1f4d,#c2185b,#ff5e8a)}
+  #hugBtn.done{color:#ffd9e8}
+  #hugStatus{color:#cdbcf0}
+  #counter{background:rgba(0,0,0,.38);color:#e8dcff}
+  #nav{background:linear-gradient(transparent,rgba(8,4,22,.82) 45%)}
+  #dots span{background:rgba(255,255,255,.32)}
+  #backBtn{background:rgba(255,255,255,.15);color:#e8dcff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #cakeStatus{color:#ffb3cd}
+  #relight{background:#2a1a4a;color:#ff8fb3;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .blow-progress{background:rgba(255,255,255,.18);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+  .star-btn{background:rgba(255,255,255,.13);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .wish-card{background:rgba(16,8,36,.58);color:#cdbcf0;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .wish-row.revealed .wish-card{background:rgba(58,38,10,.92);color:#fff3d6;border-color:#ffd23d}
+  .coupon{background:rgba(24,14,48,.92);box-shadow:0 14px 32px rgba(0,0,0,.5)}
+  .coupon-text{color:#f3eaff}
+  .coupon::before,.coupon::after{background:#1a0f2e;box-shadow:inset 0 2px 7px rgba(0,0,0,.6)}
+  .coupon.claimed{background:#3a2a10;border-color:#ffb03d}
+  .coupon.claimed .coupon-text{color:#ffe9b8}
+  .coupon-stamp{color:#ff8fb3;border-color:#ff8fb3}
+  .env-letter{background:linear-gradient(170deg,#2e1d52,#241640);color:#f3eaff;border-color:rgba(255,179,205,.45)}
+  .env-letter .env-sign{color:#ff8fb3}
+  .env-footer{color:#cdbcf0}
+  .heart-btn{background:rgba(255,255,255,.13);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .reason-card{background:rgba(16,8,36,.58);color:#cdbcf0;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .reason-row.revealed .reason-card{background:#3d1630;color:#ffe3ef;border-color:#ff8fb3}
 </style>
 </head>
 <body>
@@ -592,7 +646,7 @@
 
 
   <!-- 1 Gift unwrap -->
-  <section class="slide gift-slide" style="background:linear-gradient(160deg,#fff3c9,#ffd9e8 55%,#e6e0ff)">
+  <section class="slide gift-slide" style="background:linear-gradient(160deg,#2b1055,#4a1458 55%,#701c4e)">
     <div class="dots-bg"></div>
     <span class="sparkle" style="left:12%;top:16%">✨</span>
     <span class="sparkle" style="right:12%;top:22%;animation-delay:.6s">⭐</span>
@@ -618,7 +672,7 @@
   </section>
 
   <!-- 2 Opening -->
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#ffd9e8 55%,#ffe9c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#12082e,#2b1055 55%,#4a1458)">
     <div class="dots-bg"></div>
     <span class="balloon" style="left:6%;top:12%">🎈</span>
     <span class="balloon" style="right:7%;top:16%;animation-delay:.8s">🎈</span>
@@ -639,7 +693,7 @@
   </section>
 
   <!-- 3 Cake -->
-  <section class="slide" style="background:linear-gradient(160deg,#ffe0e6,#f7c8d0 60%,#ffd9c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#2e0a1e,#57122f 55%,#7a1f3d)">
     <div class="dots-bg"></div>
     <div class="inner" style="gap:14px">
       <h2>First, make a wish ✨</h2>
@@ -661,7 +715,7 @@
   </section>
 
   <!-- 3 Message -->
-  <section class="slide" style="background:linear-gradient(160deg,#e6e0ff,#d9f2ff 60%,#ffe3ef)">
+  <section class="slide" style="background:linear-gradient(160deg,#0b1e3a,#123a5e 55%,#0e4d4a)">
     <div class="dots-bg"></div>
     <span class="balloon" style="left:6%;top:9%;font-size:40px">💌</span>
     <div class="inner">
@@ -677,7 +731,7 @@
   </section>
 
   <!-- 4-9 Dog memes -->
-  <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffe3b3 60%,#ffd9e8)">
+  <section class="slide" style="background:linear-gradient(160deg,#1a0f2e,#3b1663 55%,#5b21b6)">
     <div class="dots-bg"></div>
     <div class="inner">
       <div class="kicker">Before the serious part…</div>
@@ -686,7 +740,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#c9e7ff 60%,#e6e0ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#06231f,#0b3d3a 55%,#14532d)">
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-shiba.webp" alt="Close-up shiba face" loading="lazy" decoding="async">
@@ -694,7 +748,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#e2f7e1,#c9f2d9 60%,#d9f2ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#2a0a2e,#4a0e4e 55%,#701c4e)">
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-masked.webp" alt="Small dog in a black mask holding scissors" loading="lazy" decoding="async">
@@ -702,7 +756,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#ffd9c9 60%,#fff3c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#0f172a,#1e293b 55%,#312e81)">
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-burger.webp" alt="White dog with a burger on its head" loading="lazy" decoding="async">
@@ -710,7 +764,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#f3e0ff,#ffd9e8 60%,#ffe9c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#2b1055,#4a1458 55%,#701c4e)">
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-wink.webp" alt="Brown dog winking with tongue out" loading="lazy" decoding="async">
@@ -718,7 +772,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#d9ffe9,#d9f2ff 60%,#e6e0ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#12082e,#2b1055 55%,#4a1458)">
     <div class="dots-bg"></div>
     <div class="inner">
       <img class="sticker" src="assets/dog-dachshund.webp" alt="Dachshund giving side-eye" loading="lazy" decoding="async">
@@ -727,7 +781,7 @@
   </section>
 
   <!-- College photos + videos -->
-  <section class="slide" style="background:linear-gradient(160deg,#e6e0ff,#ffe3ef 60%,#fff3c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#2e0a1e,#57122f 55%,#7a1f3d)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>Look how far we've come</h2>
@@ -739,7 +793,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#ffe9c9,#ffd9e8 60%,#e6e0ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#0b1e3a,#123a5e 55%,#0e4d4a)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>And now…</h2>
@@ -751,7 +805,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#e2f7e1 60%,#fff3c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#1a0f2e,#3b1663 55%,#5b21b6)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>Doctor Kichuu, reporting! 🩺</h2>
@@ -763,7 +817,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#e6e0ff 60%,#d9f2ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#06231f,#0b3d3a 55%,#14532d)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>Just us 💛</h2>
@@ -775,7 +829,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#f3e0ff,#ffe9c9 60%,#ffe3ef)">
+  <section class="slide" style="background:linear-gradient(160deg,#2a0a2e,#4a0e4e 55%,#701c4e)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>That day…</h2>
@@ -788,7 +842,7 @@
   </section>
 
 
-  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#ffe9c9 60%,#ffe3ef)">
+  <section class="slide" style="background:linear-gradient(160deg,#0f172a,#1e293b 55%,#312e81)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>Beach day 🌊</h2>
@@ -800,7 +854,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#e2f7e1,#d9f2ff 60%,#ffe3ef)">
+  <section class="slide" style="background:linear-gradient(160deg,#2b1055,#4a1458 55%,#701c4e)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>That smile 😄💛</h2>
@@ -813,7 +867,7 @@
     </div>
   </section>
 
-  <section class="slide" style="background:linear-gradient(160deg,#d9ffe9,#e2f7e1 60%,#fff3c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#12082e,#2b1055 55%,#4a1458)">
     <div class="dots-bg"></div>
     <div class="inner">
       <h2>Yoga Day 🧘‍♀️💚</h2>
@@ -826,7 +880,7 @@
     </div>
   </section>
 
-  <section class="slide simmi-slide" style="background:linear-gradient(160deg,#fff3e0,#ffe3ef 60%,#f3e0ff)">
+  <section class="slide simmi-slide" style="background:linear-gradient(160deg,#2e0a1e,#57122f 55%,#7a1f3d)">
     <div class="dots-bg"></div>
     <div class="simmi-glow"></div>
     <span class="float-heart" style="left:15%;bottom:20%;font-size:22px">💛</span>
@@ -844,7 +898,7 @@
 
 
   <!-- Wish stars -->
-  <section class="slide" style="background:linear-gradient(160deg,#2e1a5e,#5b2a86 55%,#8a3d8f)">
+  <section class="slide" style="background:linear-gradient(160deg,#0b1e3a,#123a5e 55%,#0e4d4a)">
     <div class="dots-bg"></div>
     <span class="sparkle" style="left:11%;top:14%">✨</span>
     <span class="sparkle" style="right:12%;top:20%;animation-delay:.6s">⭐</span>
@@ -871,7 +925,7 @@
   </section>
 
   <!-- Treat coupons -->
-  <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffe3ef 55%,#d9f2ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#1a0f2e,#3b1663 55%,#5b21b6)">
     <div class="dots-bg"></div>
     <span class="sparkle" style="left:11%;top:15%">✨</span>
     <span class="sparkle" style="right:12%;top:21%;animation-delay:.6s">💖</span>
@@ -901,7 +955,7 @@
   </section>
 
   <!-- Open when you're sad -->
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#f3e0ff 55%,#d9f2ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#06231f,#0b3d3a 55%,#14532d)">
     <div class="dots-bg"></div>
     <span class="sparkle" style="left:11%;top:15%">✨</span>
     <span class="sparkle" style="right:12%;top:21%;animation-delay:.6s">💖</span>
@@ -929,7 +983,7 @@
 
 
   <!-- 5 reasons you're special -->
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#fff3c9 55%,#f3e0ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#2a0a2e,#4a0e4e 55%,#701c4e)">
     <div class="dots-bg"></div>
     <span class="sparkle" style="left:11%;top:14%">✨</span>
     <span class="sparkle" style="right:12%;top:19%;animation-delay:.6s">💖</span>
@@ -964,7 +1018,7 @@
   </section>
 
   <!-- Question 1 -->
-  <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#e6e0ff 60%,#ffe3ef)">
+  <section class="slide" style="background:linear-gradient(160deg,#0f172a,#1e293b 55%,#312e81)">
     <div class="dots-bg"></div>
     <div class="inner">
       <div class="kicker">Now, from my heart…</div>
@@ -976,7 +1030,7 @@
   </section>
 
   <!-- Question 2 -->
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#f3e0ff 60%,#d9f2ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#2b1055,#4a1458 55%,#701c4e)">
     <div class="dots-bg"></div>
     <div class="inner" style="gap:14px">
       <div class="kicker">Last one, promise 💛</div>
@@ -993,7 +1047,7 @@
   </section>
 
   <!-- Hug -->
-  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#ffd9e8 55%,#fff3c9)">
+  <section class="slide" style="background:linear-gradient(160deg,#12082e,#2b1055 55%,#4a1458)">
     <div class="dots-bg"></div>
     <span class="sparkle" style="left:13%;top:22%">✨</span>
     <span class="sparkle" style="right:12%;top:28%;animation-delay:.7s">✨</span>
@@ -1010,7 +1064,7 @@
   </section>
 
   <!-- Finale -->
-  <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffd9e8 55%,#e6e0ff)">
+  <section class="slide" style="background:linear-gradient(160deg,#2e0a1e,#57122f 55%,#7a1f3d)">
     <div class="dots-bg"></div>
     <span class="balloon" style="left:7%;top:12%">🎈</span>
     <span class="balloon" style="right:7%;top:14%;animation-delay:.6s">🎉</span>
