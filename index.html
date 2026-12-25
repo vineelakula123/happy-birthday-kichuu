@@ -750,6 +750,38 @@
   #musicBtn:active{transform:scale(.92)}
   #musicBtn.playing{background:rgba(122,31,77,.72);border-color:#ff8fb3;
     box-shadow:0 0 16px rgba(255,94,138,.55)}
+
+  /* ---- dog meme stickers beside photo/video frames (not Simmi) ---- */
+  .photo-frame img.photo-dog{position:absolute;z-index:6;flex:none;
+    width:clamp(60px,var(--dog-size,72px),84px);height:clamp(60px,var(--dog-size,72px),84px);
+    max-width:84px;max-height:84px;object-fit:contain;margin:0;background:transparent;
+    pointer-events:none;user-select:none;-webkit-user-drag:none;opacity:0;
+    filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
+      drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+  .slide.active .photo-frame img.photo-dog{
+    animation:dogPop .65s cubic-bezier(.2,1.4,.4,1) .55s both,
+      dogWiggle var(--dog-dur,3.1s) ease-in-out var(--dog-delay,1.25s) infinite}
+  @keyframes dogPop{0%{opacity:0;transform:scale(.35) rotate(calc(var(--dog-rot,0deg) - 10deg))}
+    65%{opacity:1;transform:scale(1.12) rotate(calc(var(--dog-rot,0deg) + 3deg))}
+    100%{opacity:1;transform:scale(1) rotate(var(--dog-rot,0deg))}}
+  @keyframes dogWiggle{0%,100%{transform:translateY(0) rotate(calc(var(--dog-rot,0deg) - 2deg))}
+    50%{transform:translateY(-6px) rotate(calc(var(--dog-rot,0deg) + 2deg))}}
+  /* safe edge spots only: mostly outside the frame, clear of the top-left
+     pink heart, the caption along the bottom, and the counter/nav chrome */
+  .photo-dog.pos-tr{right:calc(var(--dog-size,72px) * -.58);top:-20px}
+  .photo-dog.pos-rt{right:calc(var(--dog-size,72px) * -.58);top:13%}
+  .photo-dog.pos-rm{right:calc(var(--dog-size,72px) * -.58);top:var(--dog-top,40%)}
+  .photo-dog.pos-lm{left:calc(var(--dog-size,72px) * -.58);top:var(--dog-top,40%)}
+  .photo-dog.pos-rb{right:calc(var(--dog-size,72px) * -.58);bottom:64px}
+  .photo-dog.pos-lb{left:calc(var(--dog-size,72px) * -.58);bottom:64px}
+  @media (max-width:380px){
+    .photo-frame img.photo-dog{width:clamp(56px,var(--dog-size,66px),72px);
+      height:clamp(56px,var(--dog-size,66px),72px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .photo-frame img.photo-dog,.slide.active .photo-frame img.photo-dog{
+      animation:none;opacity:1;transform:rotate(var(--dog-rot,0deg))}
+  }
 </style>
 </head>
 <body>
@@ -1957,6 +1989,60 @@
       musicBtn.setAttribute('aria-label', 'Play soft music');
     }
   });
+
+
+  /* Dog meme stickers randomly placed beside each photo/video frame.
+     Simmi's slide is skipped to keep it emotional. Positions are safe
+     frame edges only (never top-left heart, caption, or chrome). */
+  (function addPhotoDogs() {
+    const dogs = ['dog-corgi', 'dog-shiba', 'dog-masked',
+                  'dog-burger', 'dog-wink', 'dog-dachshund'];
+    const spots = ['pos-tr', 'pos-lm', 'pos-rm', 'pos-lb', 'pos-rb', 'pos-rt'];
+    const shuffled = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    let dogQueue = [], spotQueue = [], lastDog = '';
+    const nextDog = () => {
+      if (!dogQueue.length) {
+        dogQueue = shuffled(dogs);
+        if (dogQueue[0] === lastDog) dogQueue.push(dogQueue.shift());
+      }
+      lastDog = dogQueue.shift();
+      return lastDog;
+    };
+    const nextSpot = isVideo => {
+      if (!spotQueue.length) spotQueue = shuffled(spots);
+      /* keep the video "tap for sound" hint (top-right) uncovered */
+      if (isVideo && (spotQueue[0] === 'pos-tr' || spotQueue[0] === 'pos-rt')) {
+        const i = spotQueue.findIndex(x => x !== 'pos-tr' && x !== 'pos-rt');
+        if (i > 0) [spotQueue[0], spotQueue[i]] = [spotQueue[i], spotQueue[0]];
+      }
+      return spotQueue.shift();
+    };
+    document.querySelectorAll('.photo-frame').forEach(frame => {
+      if (frame.closest('.simmi-slide')) return;
+      const img = document.createElement('img');
+      img.className = 'photo-dog ' + nextSpot(frame.classList.contains('video-frame'));
+      img.src = 'assets/' + nextDog() + '.webp';
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.draggable = false;
+      const maxDog = window.innerWidth < 380 ? 72 : 84;
+      img.style.setProperty('--dog-size', Math.min(maxDog, 64 + Math.floor(Math.random() * 21)) + 'px');
+      img.style.setProperty('--dog-rot', (Math.random() * 20 - 10).toFixed(1) + 'deg');
+      img.style.setProperty('--dog-top', (34 + Math.floor(Math.random() * 15)) + '%');
+      img.style.setProperty('--dog-dur', (2.7 + Math.random() * 1.1).toFixed(2) + 's');
+      img.style.setProperty('--dog-delay', (1.15 + Math.random() * 0.7).toFixed(2) + 's');
+      frame.appendChild(img);
+    });
+  })();
 
   const startAt = parseInt((location.hash.match(/slide=(\d+)/) || [])[1], 10);
   if (!isNaN(startAt) && startAt > 1) {
