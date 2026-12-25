@@ -201,8 +201,10 @@
   .finale-inner{gap:10px}
   .finale-inner h2{font-size:clamp(30px,8vw,38px)}
   .finale-inner p.lead{font-size:clamp(17px,4.7vw,19px);line-height:1.45}
-  .send-btn{font-size:21px;padding:14px 38px;background:linear-gradient(90deg,#1eb85c,#128c4a);
-    box-shadow:0 12px 28px rgba(18,140,74,.45);text-decoration:none;display:inline-block}
+  .send-btn{font-size:21px;padding:14px 38px;background:linear-gradient(90deg,#ff5e8a,#ff9a3d);
+    box-shadow:0 12px 28px rgba(255,94,138,.45);text-decoration:none;display:inline-block;
+    border:none;font-family:inherit;font-weight:900;color:#fff;cursor:pointer}
+  .send-btn:disabled{opacity:.65;cursor:wait}
   #sendPrompt{font-size:17px;font-weight:800;color:#c2571b;min-height:24px}
   .hug-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
   .hug-inner{gap:18px}
@@ -1117,10 +1119,10 @@
     <div class="inner finale-inner">
       <h2>Thank you for being you 💛</h2>
       <p class="lead">Once again, happy birthday, Kichuu. I'm really glad you were born — and even more glad our paths crossed in college 💛</p>
-      <p class="lead">Now send me your answers — they'll come to me on <b>WhatsApp</b>, you just tap send there.</p>
+      <p class="lead">Now send me your answers — they go <b>only to Vineel</b> 💛</p>
       <div id="sendPrompt"></div>
-      <a class="btn send-btn" id="sendBtn" href="#" target="_blank" rel="noopener">Send my answers 💌</a>
-      <p class="hint">Your answers go only to Vineel.</p>
+      <button type="button" class="btn send-btn" id="sendBtn">Send to Vineel 💛</button>
+      <p class="hint">Only Vineel can see your answers.</p>
     </div>
   </section>
 
@@ -1135,9 +1137,6 @@
 </nav>
 
 <script>
-  /* Owner: put the WhatsApp number here, country code first, digits only. */
-  const WHATSAPP_NUMBER = "917702339588";
-
   const track = document.getElementById('track');
   const slides = [...track.children];
   const backBtn = document.getElementById('backBtn');
@@ -1551,11 +1550,12 @@
   window.addEventListener('resize', () => positionFunny(rating === null ? 5 : rating, false));
   requestAnimationFrame(() => positionFunny(5, false));
 
-  /* finale / WhatsApp */
+  /* finale / private response submission */
   const answer1 = document.getElementById('answer1');
   const answer2 = document.getElementById('answer2');
   const sendBtn = document.getElementById('sendBtn');
   const sendPrompt = document.getElementById('sendPrompt');
+  let sending = false, sentOnce = false;
   function missing() {
     if (!answer1.value.trim()) return { slide: 23, msg: 'One small thing — answer the first question first 💛' };
     if (rating === null) return { slide: 24, msg: 'Pick a number on the scale first 😄' };
@@ -1563,20 +1563,42 @@
     return null;
   }
   function refreshSend() {
+    if (sending) return;
     const m = missing();
-    sendPrompt.textContent = m ? m.msg : 'All done? Tap below 💌';
+    sendPrompt.textContent = m ? m.msg
+      : sentOnce ? 'Sent 💛 Vineel will see your answers'
+      : 'All done? Tap below 💌';
   }
-  sendBtn.addEventListener('click', e => {
+  sendBtn.addEventListener('click', () => {
+    if (sending) return;
     const m = missing();
-    if (m) { e.preventDefault(); sendPrompt.textContent = m.msg; go(m.slide); return; }
-    const text =
-      'Heyy, I finished your birthday surprise 🎂💛\n\n' +
-      '1) If you hadn\'t been part of my life, would anything have been different?\n' +
-      answer1.value.trim() + '\n\n' +
-      '2) How special are you to me: ' + rating + ' / 10\n' +
-      'Why: ' + answer2.value.trim() + '\n\n' +
-      (hugDone ? 'Hug: Given 🤗💛' : 'Hug: Not given yet 🥺');
-    sendBtn.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+    if (m) { sendPrompt.textContent = m.msg; go(m.slide); return; }
+    sending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending… 💛';
+    sendPrompt.textContent = 'Sending your answers to Vineel…';
+    const body = new URLSearchParams({
+      'entry.446728335': answer1.value.trim(),
+      'entry.214257559': String(rating),
+      'entry.1882568350': answer2.value.trim(),
+      'entry.30836833': hugDone ? 'Given' : 'Not given yet'
+    });
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLScpfN8qHDTBLIUpRda1C9WA8Hn7zDm5tfNea8zPFj7StmnodQ/formResponse', {
+      method: 'POST',
+      mode: 'no-cors',
+      body: body
+    }).then(() => {
+      sentOnce = true;
+      sendPrompt.textContent = 'Sent 💛 Vineel will see your answers';
+      sendBtn.textContent = 'Send again 💛';
+      confetti(110);
+    }).catch(() => {
+      sendPrompt.textContent = 'Oops, it didn\'t send — check your internet and tap again 💛';
+      sendBtn.textContent = 'Send to Vineel 💛';
+    }).finally(() => {
+      sending = false;
+      sendBtn.disabled = false;
+    });
   });
 
   document.querySelectorAll('.video-frame video').forEach(v => {
