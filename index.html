@@ -1137,6 +1137,19 @@
     </div>
   </section>
 
+  <section class="slide" style="background:linear-gradient(160deg,#1a0b2e,#3b1155 55%,#5b1a4e)">
+    <div class="dots-bg"></div>
+    <div class="inner">
+      <h2>Biker Kichuu 🏍️💛</h2>
+      <div class="photo-frame alt video-frame">
+        <video src="assets/video-biker.mp4" poster="assets/video-biker-poster.webp" muted loop playsinline preload="none" aria-label="Kichuu in a helmet and gloves getting ready to ride"></video>
+        <span class="sound-hint">tap for sound 🔊</span>
+        <div class="photo-cap">Helmet on, gloves on… ready 😄</div>
+      </div>
+      <p class="lead">Doctor by day, rider by heart — and that smile under the helmet 💛</p>
+    </div>
+  </section>
+
   <section class="slide simmi-slide" style="background:linear-gradient(160deg,#2e0a1e,#57122f 55%,#7a1f3d)">
     <div class="dots-bg"></div>
     <div class="simmi-glow"></div>
@@ -1975,9 +1988,9 @@
   const sendPrompt = document.getElementById('sendPrompt');
   let sending = false, sentOnce = false;
   function missing() {
-    if (!answer1.value.trim()) return { slide: 28, msg: 'One small thing — answer the first question first 💛' };
-    if (rating === null) return { slide: 29, msg: 'Pick a number on the scale first 😄' };
-    if (!answer2.value.trim()) return { slide: 29, msg: 'And tell me why — no escaping this one 😄' };
+    if (!answer1.value.trim()) return { slide: 29, msg: 'One small thing — answer the first question first 💛' };
+    if (rating === null) return { slide: 30, msg: 'Pick a number on the scale first 😄' };
+    if (!answer2.value.trim()) return { slide: 30, msg: 'And tell me why — no escaping this one 😄' };
     return null;
   }
   function refreshSend() {
