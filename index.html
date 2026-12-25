@@ -711,12 +711,24 @@
     100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--dy))) scale(1.05) rotate(var(--rot))}
   }
   @media (prefers-reduced-motion:reduce){.tap-heart{display:none}}
+
+  /* ---- soft music toggle (top-right chrome zone, clear of counter/nav) ---- */
+  #musicBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:12px;z-index:55;
+    width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,210,61,.55);
+    background:rgba(0,0,0,.42);color:#ffe9a8;font-size:19px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(6px);
+    -webkit-tap-highlight-color:transparent;transition:transform .15s ease,background .2s ease}
+  #musicBtn:active{transform:scale(.92)}
+  #musicBtn.playing{background:rgba(122,31,77,.72);border-color:#ff8fb3;
+    box-shadow:0 0 16px rgba(255,94,138,.55)}
 </style>
 </head>
 <body>
 
 <div id="progress"></div>
 <div id="counter"></div>
+<button type="button" id="musicBtn" aria-label="Play soft music" aria-pressed="false" title="Soft music">🎵</button>
 <canvas id="confetti"></canvas>
 
 <div id="bgFloat" aria-hidden="true">
@@ -1765,6 +1777,89 @@
       document.body.appendChild(h);
     }
   }, { passive: true });
+
+  /* Soft music toggle — no autoplay; she taps 🎵 to play, ⏸ to pause.
+     Gentle original piano-like arpeggio loop (WebAudio, no audio file). */
+  const musicBtn = document.getElementById('musicBtn');
+  let musicCtx = null, musicTimer = null, musicStep = 0, musicNext = 0, musicOn = false;
+  const MUSIC_CHORDS = [
+    [261.63, 329.63, 392.00, 493.88],  /* Cmaj7 */
+    [220.00, 261.63, 329.63, 392.00],  /* Am7   */
+    [174.61, 220.00, 261.63, 329.63],  /* Fmaj7 */
+    [196.00, 246.94, 293.66, 329.63]   /* G6    */
+  ];
+  const MUSIC_PATTERN = [0, 1, 2, 3, 2, 1, 2, 3];
+  const MUSIC_STEP = 0.6; /* seconds per note */
+
+  function musicNote(freq, when, peak, dur) {
+    const osc = musicCtx.createOscillator();
+    const harm = musicCtx.createOscillator();
+    const g = musicCtx.createGain();
+    osc.type = 'triangle'; osc.frequency.value = freq;
+    harm.type = 'sine'; harm.frequency.value = freq * 2;
+    const hg = musicCtx.createGain(); hg.gain.value = 0.25;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(peak, when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(g); harm.connect(hg); hg.connect(g);
+    g.connect(musicCtx._master);
+    osc.start(when); harm.start(when);
+    osc.stop(when + dur + 0.05); harm.stop(when + dur + 0.05);
+  }
+
+  function musicSchedule() {
+    while (musicNext < musicCtx.currentTime + 1.2) {
+      const chord = MUSIC_CHORDS[Math.floor(musicStep / MUSIC_PATTERN.length) % MUSIC_CHORDS.length];
+      const idx = MUSIC_PATTERN[musicStep % MUSIC_PATTERN.length];
+      musicNote(chord[idx], musicNext, 0.55, 2.4);
+      if (musicStep % MUSIC_PATTERN.length === 0) {
+        musicNote(chord[0] / 2, musicNext, 0.4, 4.2); /* soft bass root */
+      }
+      musicNext += MUSIC_STEP;
+      musicStep++;
+    }
+  }
+
+  function musicInit() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    musicCtx = new AC();
+    const master = musicCtx.createGain();
+    master.gain.value = 0.05; /* low volume */
+    master.connect(musicCtx.destination);
+    /* light echo for a soft room feel */
+    const delay = musicCtx.createDelay(1); delay.delayTime.value = 0.28;
+    const fb = musicCtx.createGain(); fb.gain.value = 0.25;
+    const wet = musicCtx.createGain(); wet.gain.value = 0.18;
+    master.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(musicCtx.destination);
+    musicCtx._master = master;
+    return true;
+  }
+
+  musicBtn.addEventListener('click', () => {
+    if (!musicCtx && !musicInit()) return;
+    if (!musicOn) {
+      musicCtx.resume();
+      if (!musicTimer) {
+        musicNext = musicCtx.currentTime + 0.08;
+        musicSchedule();
+        musicTimer = setInterval(musicSchedule, 300);
+      }
+      musicOn = true;
+      musicBtn.textContent = '⏸';
+      musicBtn.classList.add('playing');
+      musicBtn.setAttribute('aria-pressed', 'true');
+      musicBtn.setAttribute('aria-label', 'Pause soft music');
+    } else {
+      musicCtx.suspend(); /* pauses cleanly; resume continues the loop */
+      musicOn = false;
+      musicBtn.textContent = '🎵';
+      musicBtn.classList.remove('playing');
+      musicBtn.setAttribute('aria-pressed', 'false');
+      musicBtn.setAttribute('aria-label', 'Play soft music');
+    }
+  });
 
   const startAt = parseInt((location.hash.match(/slide=(\d+)/) || [])[1], 10);
   if (!isNaN(startAt) && startAt > 1) {
