@@ -197,9 +197,25 @@
   }
   .scale-btns button.on{background:linear-gradient(135deg,#ff5e8a,#ff9a3d);color:#fff;transform:scale(1.14)}
   /* finale */
-  .send-btn{font-size:22px;padding:19px 40px;background:linear-gradient(90deg,#1eb85c,#128c4a);
+  .finale-inner{gap:10px}
+  .finale-inner h2{font-size:clamp(30px,8vw,38px)}
+  .finale-inner p.lead{font-size:clamp(17px,4.7vw,19px);line-height:1.45}
+  .send-btn{font-size:21px;padding:14px 38px;background:linear-gradient(90deg,#1eb85c,#128c4a);
     box-shadow:0 12px 28px rgba(18,140,74,.45);text-decoration:none;display:inline-block}
-  #sendPrompt{font-size:17px;font-weight:800;color:#c2571b;min-height:26px}
+  #sendPrompt{font-size:17px;font-weight:800;color:#c2571b;min-height:24px}
+  .hug-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+  #hugBtn{--hug:0;position:relative;isolation:isolate;overflow:hidden;border:3px solid #ffb3cd;
+    cursor:pointer;font-family:inherit;font-weight:900;font-size:17px;line-height:1.25;color:#7b2d8b;
+    background:rgba(255,255,255,.88);border-radius:999px;padding:12px 26px;max-width:min(92vw,430px);
+    box-shadow:0 10px 24px rgba(255,94,138,.28);touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;transition:transform .18s,box-shadow .18s,color .18s}
+  #hugBtn::before{content:"";position:absolute;inset:0;z-index:-1;transform-origin:left;
+    transform:scaleX(var(--hug));background:linear-gradient(90deg,#ffd9e8,#ffb3cd,#ff8fb5);
+    transition:transform .08s linear}
+  #hugBtn.holding{transform:scale(.97);box-shadow:0 6px 18px rgba(255,94,138,.4)}
+  #hugBtn.done{color:#8a1c4d;border-color:#ff8fb5}
+  #hugBtn:focus-visible{outline:4px solid #7b4dff;outline-offset:3px}
+  #hugStatus{font-size:15px;font-weight:800;color:#8a63b8;min-height:21px}
   /* chrome: progress + nav */
   #progress{position:fixed;top:0;left:0;height:6px;z-index:50;width:0;
     background:linear-gradient(90deg,#ff5e8a,#ff9a3d,#ffd23d,#3ddc84,#4db8ff,#7b4dff,#ff5e8a);
@@ -523,6 +539,45 @@
     .envelope.open .env-letter{transform:translateY(-76px) scale(1)}
     .env-label{bottom:26px;font-size:17px}
     .env-footer{font-size:15px}
+  }
+
+  /* ---- 5 reasons you're special ---- */
+  .reason-list{width:100%;display:flex;flex-direction:column;gap:9px}
+  .reason-row{display:flex;align-items:center;gap:11px;text-align:left}
+  .heart-btn{position:relative;flex:0 0 58px;width:58px;height:58px;border:none;border-radius:50%;
+    cursor:pointer;font-family:inherit;font-size:36px;line-height:1;padding:0;
+    background:rgba(255,255,255,.6);box-shadow:0 9px 22px rgba(59,29,94,.15);
+    filter:grayscale(.75) opacity(.75) drop-shadow(0 5px 8px rgba(59,29,94,.2));
+    animation:heartPulse 1.9s ease-in-out infinite;transition:background .35s,filter .35s}
+  .reason-row:nth-child(2) .heart-btn{animation-delay:.25s}
+  .reason-row:nth-child(3) .heart-btn{animation-delay:.5s}
+  .reason-row:nth-child(4) .heart-btn{animation-delay:.75s}
+  .reason-row:nth-child(5) .heart-btn{animation-delay:1s}
+  @keyframes heartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  .heart-btn:active{transform:scale(.9)}
+  .heart-btn:focus-visible{outline:4px solid #ff5e8a;outline-offset:3px}
+  .reason-card{flex:1;height:58px;display:flex;align-items:center;border-radius:18px;
+    padding:8px 15px;background:rgba(255,255,255,.52);border:3px dashed rgba(255,143,179,.8);
+    box-shadow:0 9px 22px rgba(59,29,94,.1);
+    font-size:16px;font-weight:800;line-height:1.35;color:#8a63b8;
+    transition:background .4s,border-color .4s,color .4s,transform .4s}
+  .reason-text{display:none}
+  .reason-row.revealed .heart-btn{animation:none;transform:scale(1.12);filter:none;
+    background:radial-gradient(circle at 38% 32%,#ffe3ef,#ffb3cd 68%,#ff8fb3);
+    box-shadow:0 0 0 6px rgba(255,143,179,.3),0 14px 30px rgba(255,94,138,.45)}
+  .reason-row.revealed .reason-card{background:rgba(255,253,246,.95);border-style:solid;
+    border-color:#ff8fb3;color:#4a2c75;transform:rotate(-.4deg)}
+  .reason-row.revealed .reason-placeholder{display:none}
+  .reason-row.revealed .reason-text{display:block;animation:riseIn .6s cubic-bezier(.2,1.3,.4,1) both}
+  @media (max-height:800px){
+    .reason-list{gap:8px}
+    .heart-btn{flex-basis:52px;width:52px;height:52px;font-size:32px}
+    .reason-card{height:52px;font-size:15px;padding:7px 13px}
+  }
+  @media (max-height:680px){
+    .reason-list{gap:7px}
+    .heart-btn{flex-basis:47px;width:47px;height:47px;font-size:29px}
+    .reason-card{height:47px;font-size:14px;padding:6px 12px;line-height:1.3}
   }
 </style>
 </head>
@@ -871,6 +926,42 @@
     </div>
   </section>
 
+
+  <!-- 5 reasons you're special -->
+  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#fff3c9 55%,#f3e0ff)">
+    <div class="dots-bg"></div>
+    <span class="sparkle" style="left:11%;top:14%">✨</span>
+    <span class="sparkle" style="right:12%;top:19%;animation-delay:.6s">💖</span>
+    <span class="float-heart" style="left:13%;bottom:16%;font-size:20px">💛</span>
+    <span class="float-heart" style="right:14%;bottom:20%;font-size:18px;animation-delay:1.4s">💗</span>
+    <div class="inner">
+      <h2>5 reasons you're special 💛</h2>
+      <p class="lead">Tap each heart</p>
+      <div class="reason-list">
+        <div class="reason-row">
+          <button class="heart-btn" type="button" aria-label="Reveal reason one" aria-pressed="false">💗</button>
+          <div class="reason-card"><span class="reason-placeholder">Reason 1 is hiding here…</span><span class="reason-text">Your smile can fix my worst day 😄</span></div>
+        </div>
+        <div class="reason-row">
+          <button class="heart-btn" type="button" aria-label="Reveal reason two" aria-pressed="false">💗</button>
+          <div class="reason-card"><span class="reason-placeholder">Reason 2 is hiding here…</span><span class="reason-text">You stayed, from 1st year to 4th year 💛</span></div>
+        </div>
+        <div class="reason-row">
+          <button class="heart-btn" type="button" aria-label="Reveal reason three" aria-pressed="false">💗</button>
+          <div class="reason-card"><span class="reason-placeholder">Reason 3 is hiding here…</span><span class="reason-text">Ordinary days with you became my favourite days</span></div>
+        </div>
+        <div class="reason-row">
+          <button class="heart-btn" type="button" aria-label="Reveal reason four" aria-pressed="false">💗</button>
+          <div class="reason-card"><span class="reason-placeholder">Reason 4 is hiding here…</span><span class="reason-text">You understand me even when I don't explain properly</span></div>
+        </div>
+        <div class="reason-row">
+          <button class="heart-btn" type="button" aria-label="Reveal reason five" aria-pressed="false">💗</button>
+          <div class="reason-card"><span class="reason-placeholder">Reason 5 is hiding here…</span><span class="reason-text">If college started again, I'd find you first. Every time.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Question 1 -->
   <section class="slide" style="background:linear-gradient(160deg,#d9f2ff,#e6e0ff 60%,#ffe3ef)">
     <div class="dots-bg"></div>
@@ -910,13 +1001,17 @@
     <span class="float-heart" style="left:18%;bottom:20%;font-size:24px">💛</span>
     <span class="float-heart" style="right:17%;bottom:24%;font-size:21px;animation-delay:1.4s">💗</span>
     <span class="float-heart" style="left:46%;bottom:14%;font-size:18px;animation-delay:2.8s">💖</span>
-    <div class="inner">
+    <div class="inner finale-inner">
       <h2>Thank you for being you 💛</h2>
       <p class="lead">Once again, happy birthday, Kichuu. I'm really glad you were born — and even more glad our paths crossed in college 💛</p>
       <p class="lead">Now send me your answers — they'll come to me on <b>WhatsApp</b>, you just tap send there.</p>
       <div id="sendPrompt"></div>
       <a class="btn send-btn" id="sendBtn" href="#" target="_blank" rel="noopener">Send my answers 💌</a>
       <p class="hint">Your answers go only to Vineel.</p>
+      <div class="hug-wrap">
+        <button id="hugBtn" type="button" aria-pressed="false" aria-describedby="hugStatus">Press and hold for a hug 🤗</button>
+        <div id="hugStatus" aria-live="polite">One hug, loading with love…</div>
+      </div>
     </div>
   </section>
 
@@ -1078,6 +1173,90 @@
     envelopeHint.textContent = 'For you, always 💛';
     heartBurst(envelopeBtn.closest('.slide'), '30%');
     setTimeout(() => confetti(45), 500);
+  });
+
+
+  /* 5 reasons: each heart reveals independently and stays revealed */
+  const reasonRows = [...document.querySelectorAll('.reason-row')];
+  reasonRows.forEach(row => {
+    row.querySelector('.heart-btn').addEventListener('click', e => {
+      if (row.classList.contains('revealed')) return;
+      row.classList.add('revealed');
+      e.currentTarget.setAttribute('aria-pressed', 'true');
+      confetti(30);
+      heartBurst(row.closest('.slide'), '26%');
+      if (reasonRows.every(r => r.classList.contains('revealed'))) {
+        setTimeout(() => { confetti(110); heartBurst(row.closest('.slide'), '34%'); }, 250);
+      }
+    });
+  });
+
+  /* finale hug: press and hold ~1.5s (touch, mouse, or Enter/Space) */
+  const hugBtn = document.getElementById('hugBtn');
+  const hugStatus = document.getElementById('hugStatus');
+  const HUG_MS = 1500;
+  let hugHolding = false, hugStart = 0, hugRaf = null, hugDone = false, suppressHugClickUntil = 0;
+  function paintHug(p) { hugBtn.style.setProperty('--hug', Math.max(0, Math.min(1, p)).toFixed(3)); }
+  function completeHug() {
+    hugHolding = false;
+    if (hugRaf) cancelAnimationFrame(hugRaf);
+    hugRaf = null;
+    paintHug(1);
+    hugBtn.classList.remove('holding');
+    hugBtn.classList.add('done');
+    hugBtn.setAttribute('aria-pressed', 'true');
+    hugBtn.textContent = 'This hug is real. Collect it when we meet 💛';
+    hugStatus.textContent = 'Hug delivered 💛';
+    hugDone = true;
+    suppressHugClickUntil = Date.now() + 600;
+    heartBurst(hugBtn.closest('.slide'), '18%');
+    setTimeout(() => heartBurst(hugBtn.closest('.slide'), '26%'), 220);
+    confetti(110);
+  }
+  function hugTick(now) {
+    if (!hugHolding) return;
+    const p = (now - hugStart) / HUG_MS;
+    paintHug(p);
+    if (p >= 1) { completeHug(); return; }
+    hugRaf = requestAnimationFrame(hugTick);
+  }
+  function startHug() {
+    if (hugHolding) return;
+    hugHolding = true;
+    hugStart = performance.now();
+    paintHug(0);
+    hugBtn.classList.add('holding');
+    hugStatus.textContent = 'Keep holding… 🤗';
+    hugRaf = requestAnimationFrame(hugTick);
+  }
+  function endHug() {
+    if (!hugHolding) return;
+    hugHolding = false;
+    if (hugRaf) cancelAnimationFrame(hugRaf);
+    hugRaf = null;
+    hugBtn.classList.remove('holding');
+    paintHug(hugDone ? 1 : 0);
+    hugStatus.textContent = hugDone ? 'Hug delivered 💛' : 'Almost… hold a little longer 💛';
+    suppressHugClickUntil = Date.now() + 600;
+  }
+  hugBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { hugBtn.setPointerCapture(e.pointerId); } catch (_) {}
+    startHug();
+  });
+  hugBtn.addEventListener('pointerup', endHug);
+  hugBtn.addEventListener('pointercancel', endHug);
+  hugBtn.addEventListener('lostpointercapture', endHug);
+  hugBtn.addEventListener('contextmenu', e => e.preventDefault());
+  hugBtn.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); startHug(); }
+  });
+  hugBtn.addEventListener('keyup', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); endHug(); }
+  });
+  hugBtn.addEventListener('click', e => {
+    /* Click fallback for keyboard/assistive tech (detail 0), not pointer taps. */
+    if (e.detail === 0 && Date.now() > suppressHugClickUntil) completeHug();
   });
 
   setTimeout(() => { if (cur !== 0) confetti(90); }, 450);
@@ -1269,9 +1448,9 @@
   const sendBtn = document.getElementById('sendBtn');
   const sendPrompt = document.getElementById('sendPrompt');
   function missing() {
-    if (!answer1.value.trim()) return { slide: 22, msg: 'One small thing — answer the first question first 💛' };
-    if (rating === null) return { slide: 23, msg: 'Pick a number on the scale first 😄' };
-    if (!answer2.value.trim()) return { slide: 23, msg: 'And tell me why — no escaping this one 😄' };
+    if (!answer1.value.trim()) return { slide: 23, msg: 'One small thing — answer the first question first 💛' };
+    if (rating === null) return { slide: 24, msg: 'Pick a number on the scale first 😄' };
+    if (!answer2.value.trim()) return { slide: 24, msg: 'And tell me why — no escaping this one 😄' };
     return null;
   }
   function refreshSend() {
