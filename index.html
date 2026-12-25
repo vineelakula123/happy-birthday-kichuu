@@ -928,6 +928,11 @@
   #lightboxClose{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));right:16px;
     width:46px;height:46px;border:none;border-radius:50%;cursor:pointer;
     background:rgba(255,246,236,.14);color:#fff6ec;font-size:24px;line-height:1}
+  /* ---- subtle haptics: invisible iOS switch (no layout/focus/click surface) ---- */
+  #hapticSwitchLabel{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;
+    opacity:0;pointer-events:none;z-index:-1}
+  #hapticSwitch{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;
+    opacity:0;pointer-events:none}
   /* ---- visual clean-up: ONLY wishes (23), coupons (24), reasons (26) ---- */
   .slide.calm-clean{background:linear-gradient(165deg,#17102e 0%,#21153d 58%,#2a173f 100%)!important}
   .slide.calm-coupons{background:linear-gradient(165deg,#141129 0%,#1d1738 58%,#251a3d 100%)!important}
@@ -991,6 +996,7 @@
 <div id="counter"></div>
 <button type="button" id="musicBtn" aria-label="Play soft music" aria-pressed="false" title="Soft music">🎵</button>
 <audio id="bgMusic" src="assets/music.mp3" loop preload="metadata"></audio>
+<label id="hapticSwitchLabel" for="hapticSwitch" aria-hidden="true"><input id="hapticSwitch" type="checkbox" switch tabindex="-1" aria-hidden="true"></label>
 <canvas id="confetti"></canvas>
 
 <div id="bgFloat" aria-hidden="true">
@@ -1627,6 +1633,63 @@
   let cur = 0;
   let lightboxOpen = false;
 
+  /* Subtle haptics only. Android uses a minute 10ms vibration; iPhone
+     Safari has no Vibration API, so a hidden native switch is toggled
+     through its label inside the user's tap. The label/input are fixed,
+     invisible and pointer-events:none, so they cannot steal the tap,
+     shift layout, or scroll the page. Reduced-motion disables haptics. */
+  const hapticReduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hapticSwitchLabel = document.getElementById('hapticSwitchLabel');
+  const hapticSwitch = document.getElementById('hapticSwitch');
+  let lastHapticAt = -Infinity;
+  let pendingHapticDouble = null;
+  if (hapticSwitch) hapticSwitch.addEventListener('focus', () => hapticSwitch.blur());
+  function rawHaptic(doubleTick) {
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(doubleTick ? [12, 60, 12] : 10);
+      } else if (hapticSwitchLabel) {
+        hapticSwitchLabel.click();
+        if (doubleTick) setTimeout(() => hapticSwitchLabel.click(), 90);
+      }
+    } catch (_) {}
+  }
+  function hapticTick() {
+    if (hapticReduced.matches) return;
+    const now = performance.now();
+    if (now - lastHapticAt < 80) return;
+    lastHapticAt = now;
+    rawHaptic(false);
+  }
+  function hapticDouble() {
+    if (hapticReduced.matches || pendingHapticDouble) return;
+    const delay = Math.max(0, 80 - (performance.now() - lastHapticAt));
+    const fire = () => {
+      pendingHapticDouble = null;
+      lastHapticAt = performance.now();
+      rawHaptic(true);
+    };
+    if (delay) pendingHapticDouble = setTimeout(fire, delay);
+    else fire();
+  }
+  /* Press-and-hold starts tick on pointerdown. Other taps tick on click,
+     which also gives iOS the trusted user-gesture context its switch
+     haptic needs. Together these cover the tap-heart burst, Next/Back and
+     main buttons, reason hearts, compliment, wish stars, coupons, gift,
+     envelope, photo/video preview open/close, and the music toggle.
+     Text entry is excluded, exactly like the heart burst. Cake/hug clicks
+     are excluded here because their press already ticked (and completion
+     gets the double tick); the first gift tap likewise gets only double. */
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('#cakeWrap, #hugBtn')) hapticTick();
+  }, { passive: true });
+  document.addEventListener('click', e => {
+    if (e.target.closest('textarea, input, select, #hapticSwitchLabel, #cakeWrap, #hugBtn')) return;
+    if (!giftOpened && e.target.closest('#giftBox')) return;
+    if (cur === 0 && !giftOpened && e.target.closest('#nextBtn')) return;
+    hapticTick();
+  });
+
   /* Restore place + answers if the browser reloads anyway (zoom/memory). */
   const STATE_KEY = 'kichuu-state-v1';
   function saveState() {
@@ -1817,6 +1880,7 @@
   function unwrapGift() {
     if (giftOpened) { go(1); return; }
     giftOpened = true;
+    hapticDouble();
     giftBox.classList.add('open');
     giftBox.setAttribute('aria-label', 'Gift unwrapped');
     giftHint.textContent = 'Yayyy! 🎉💛';
@@ -1924,6 +1988,7 @@
   let hugHolding = false, hugStart = 0, hugRaf = null, hugDone = false, suppressHugClickUntil = 0;
   function paintHug(p) { hugBtn.style.setProperty('--hug', Math.max(0, Math.min(1, p)).toFixed(3)); }
   function completeHug() {
+    if (!hugDone) hapticDouble();
     hugHolding = false;
     if (hugRaf) cancelAnimationFrame(hugRaf);
     hugRaf = null;
@@ -1997,7 +2062,7 @@
   const blowBar = blowProgress.querySelector('i');
   const HOLD_MS = 1800;
   let holding = false, holdStart = 0, holdRaf = null, holdX = 0;
-  let suppressFlameClickUntil = 0;
+  let suppressFlameClickUntil = 0, candlesCelebrated = false;
 
   function heartBurst(host, bottom) {
     host = host || cakeWrap.closest('.slide');
@@ -2014,7 +2079,9 @@
   }
   function candlesLit() { return flames.some(f => !f.classList.contains('out')); }
   function checkCandles() {
-    if (!candlesLit()) {
+    if (!candlesLit() && !candlesCelebrated) {
+      candlesCelebrated = true;
+      hapticDouble();
       cakeWrap.classList.add('done');
       cakeWrap.classList.remove('hinting');
       cakeStatus.textContent = 'You did it! Wish made? I hope it comes true 💛';
@@ -2103,6 +2170,7 @@
     f.classList.add('out'); checkCandles();
   }));
   relight.addEventListener('click', () => {
+    candlesCelebrated = false;
     flames.forEach(f => f.classList.remove('out'));
     cakeWrap.classList.remove('done');
     cakeWrap.classList.add('hinting');
@@ -2208,6 +2276,7 @@
       mode: 'no-cors',
       body: body
     }).then(() => {
+      hapticDouble();
       sentOnce = true;
       sendPrompt.textContent = 'Sent 💛 Vineel will see your answers';
       sendBtn.textContent = 'Send again 💛';
