@@ -928,11 +928,24 @@
   #lightboxClose{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));right:16px;
     width:46px;height:46px;border:none;border-radius:50%;cursor:pointer;
     background:rgba(255,246,236,.14);color:#fff6ec;font-size:24px;line-height:1}
-  /* ---- subtle haptics: invisible iOS switch (no layout/focus/click surface) ---- */
-  #hapticSwitchLabel{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;
-    opacity:0;pointer-events:none;z-index:-1}
-  #hapticSwitch{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;
-    opacity:0;pointer-events:none}
+  /* ---- haptics: the switch label IS the tap surface ----
+     iOS only fires the switch haptic for a REAL direct tap on its label;
+     a 1px/opacity:0/pointer-events:none label toggled via .click() is
+     ignored (that was the bug). So the label covers the whole screen
+     (z-70: above slides/nav/music/confetti, below the z-200 lightbox),
+     receives the genuine tap -> native switch toggle -> haptic, and JS
+     forwards pointer/click to the element underneath. Clip-path holes
+     (set in JS) keep textareas, the rating slider and the filmstrip
+     receiving native touches directly. The switch itself is real-sized
+     (51x31) at opacity .01 in the corner, never display:none/1px. */
+  #hapticSwitchLabel{position:fixed;inset:0;z-index:70;margin:0;padding:0;
+    background:transparent;opacity:1;cursor:default;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  #hapticSwitch{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));
+    width:51px;height:31px;margin:0;opacity:.01;pointer-events:none}
+  /* press feedback for the real button under the label */
+  button.haptic-press{filter:brightness(1.14)}
   /* ---- visual clean-up: ONLY wishes (23), coupons (24), reasons (26) ---- */
   .slide.calm-clean{background:linear-gradient(165deg,#17102e 0%,#21153d 58%,#2a173f 100%)!important}
   .slide.calm-coupons{background:linear-gradient(165deg,#141129 0%,#1d1738 58%,#251a3d 100%)!important}
@@ -1633,61 +1646,233 @@
   let cur = 0;
   let lightboxOpen = false;
 
-  /* Subtle haptics only. Android uses a minute 10ms vibration; iPhone
-     Safari has no Vibration API, so a hidden native switch is toggled
-     through its label inside the user's tap. The label/input are fixed,
-     invisible and pointer-events:none, so they cannot steal the tap,
-     shift layout, or scroll the page. Reduced-motion disables haptics. */
-  const hapticReduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const hapticSwitchLabel = document.getElementById('hapticSwitchLabel');
+  /* Haptics. iPhone Safari has no Vibration API; the only web haptic is
+     the native <input type=checkbox switch>, and iOS fires it only for a
+     REAL direct tap on its label -- programmatic label.click() on a
+     hidden 1px label (the previous version) is silently ignored, which
+     is why nothing was felt. Fix: the label is a transparent full-screen
+     layer (see CSS) that receives the actual tap, so the switch toggles
+     natively, and this code forwards the pointer/click to whatever is
+     underneath (hearts, buttons, Next/Back, photos, cake/hug holds).
+     Holes are clipped over textareas / rating slider / filmstrip so
+     typing, dragging and strip-scrolling stay 100% native (no haptic
+     there). The lightbox (z-200) sits above the label, so its controls
+     and video are untouched. Android: navigator.vibrate, stronger --
+     20ms single, [20,50,20] double. Hearts/big moments = double,
+     Next/Back and ordinary taps = single. Reduced-motion no longer
+     disables haptics. */
+  const hapticLabel = document.getElementById('hapticSwitchLabel');
   const hapticSwitch = document.getElementById('hapticSwitch');
+  const canVibrate = 'vibrate' in navigator;
   let lastHapticAt = -Infinity;
-  let pendingHapticDouble = null;
+  let pendingHapticExtra = null;   /* scheduled 2nd tick of a double */
+  let suppressHapticUntil = 0;     /* direct tap already ticked; swallow
+                                      programmatic ticks it triggers (gift) */
+  let syntheticLabelClick = false; /* our own label.click() for tick #2 */
+  let hapticDownEl = null;         /* element under the current press */
+  let hapticDownAt = 0;
+  let hapticPressBtn = null;
   if (hapticSwitch) hapticSwitch.addEventListener('focus', () => hapticSwitch.blur());
-  function rawHaptic(doubleTick) {
-    try {
-      if (navigator.vibrate) {
-        navigator.vibrate(doubleTick ? [12, 60, 12] : 10);
-      } else if (hapticSwitchLabel) {
-        hapticSwitchLabel.click();
-        if (doubleTick) setTimeout(() => hapticSwitchLabel.click(), 90);
-      }
-    } catch (_) {}
+
+  function cancelPendingExtra() {
+    if (pendingHapticExtra) { clearTimeout(pendingHapticExtra); pendingHapticExtra = null; }
   }
+  /* One extra native switch toggle (2nd tick of a double, or a tick for
+     non-overlay taps like lightbox close / keyboard). The flag stops the
+     label handler forwarding this synthetic click to the page again. */
+  function syntheticSwitchTick() {
+    if (!hapticLabel) return;
+    syntheticLabelClick = true;
+    try { hapticLabel.click(); } catch (_) { syntheticLabelClick = false; }
+  }
+  /* Programmatic ticks: async big moments (hug/candles complete, Send
+     success) and taps that never hit the overlay. */
   function hapticTick() {
-    if (hapticReduced.matches) return;
     const now = performance.now();
-    if (now - lastHapticAt < 80) return;
+    if (now < suppressHapticUntil || now - lastHapticAt < 70) return;
     lastHapticAt = now;
-    rawHaptic(false);
+    if (canVibrate) { try { navigator.vibrate(20); } catch (_) {} }
+    else syntheticSwitchTick();
   }
   function hapticDouble() {
-    if (hapticReduced.matches || pendingHapticDouble) return;
-    const delay = Math.max(0, 80 - (performance.now() - lastHapticAt));
-    const fire = () => {
-      pendingHapticDouble = null;
-      lastHapticAt = performance.now();
-      rawHaptic(true);
-    };
-    if (delay) pendingHapticDouble = setTimeout(fire, delay);
-    else fire();
+    const now = performance.now();
+    if (now < suppressHapticUntil) return;
+    lastHapticAt = now;
+    if (canVibrate) { try { navigator.vibrate([20, 50, 20]); } catch (_) {} return; }
+    syntheticSwitchTick();
+    cancelPendingExtra();
+    pendingHapticExtra = setTimeout(() => {
+      pendingHapticExtra = null;
+      syntheticSwitchTick();
+    }, 110);
   }
-  /* Press-and-hold starts tick on pointerdown. Other taps tick on click,
-     which also gives iOS the trusted user-gesture context its switch
-     haptic needs. Together these cover the tap-heart burst, Next/Back and
-     main buttons, reason hearts, compliment, wish stars, coupons, gift,
-     envelope, photo/video preview open/close, and the music toggle.
-     Text entry is excluded, exactly like the heart burst. Cake/hug clicks
-     are excluded here because their press already ticked (and completion
-     gets the double tick); the first gift tap likewise gets only double. */
-  document.addEventListener('pointerdown', e => {
-    if (e.target.closest('#cakeWrap, #hugBtn')) hapticTick();
-  }, { passive: true });
+  /* The direct label tap itself is tick #1 on iOS (native toggle after
+     this handler runs -- do NOT preventDefault or it won't fire).
+     Double = one extra synthetic toggle 110ms later. Android vibrates
+     here and the label default is prevented (no focus/state churn). */
+  function directTapHaptic(doubleTick, e) {
+    const now = performance.now();
+    lastHapticAt = now;
+    suppressHapticUntil = now + 300;
+    if (canVibrate) {
+      if (e) e.preventDefault();
+      try { navigator.vibrate(doubleTick ? [20, 50, 20] : 20); } catch (_) {}
+    } else if (doubleTick) {
+      cancelPendingExtra();
+      pendingHapticExtra = setTimeout(() => {
+        pendingHapticExtra = null;
+        syntheticSwitchTick();
+      }, 110);
+    }
+  }
+  const HAPTIC_DOUBLE_SEL = '.heart-btn, .star-btn, #giftBox, .coupon, ' +
+    '#envelopeBtn, #complimentBtn, #confettiBtn, #sendBtn, .photo-frame';
+  function isDoubleTap(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest(HAPTIC_DOUBLE_SEL)) return true;
+    /* Unwrap via Next on the gift slide is a big moment too */
+    if (cur === 0 && typeof giftOpened !== 'undefined' && !giftOpened &&
+        el.closest('#nextBtn')) return true;
+    return false;
+  }
+
+  /* --- clip-path holes so native controls receive touches directly --- */
+  const hapticHoleEls = [
+    ['#answer1', 6], ['#answer2', 6], ['#scaleRange', 12], ['.filmstrip', 0]
+  ];
+  const clipPathOk = !!(window.CSS && CSS.supports &&
+    CSS.supports('clip-path', 'path(evenodd, "M0 0H10V10H0Z")'));
+  function updateHapticHoles() {
+    if (!hapticLabel) return;
+    if (!clipPathOk) {
+      /* Fallback: never block typing/slider/strip -- drop the overlay
+         on those slides (nav there simply gets no haptic). */
+      const blocked = hapticHoleEls.some(([sel]) => {
+        const el = document.querySelector(sel);
+        const sl = el && el.closest('.slide');
+        return sl && slides.indexOf(sl) === cur;
+      });
+      hapticLabel.style.pointerEvents = blocked ? 'none' : 'auto';
+      return;
+    }
+    const W = innerWidth, H = innerHeight;
+    let d = 'M0 0H' + W + 'V' + H + 'H0Z';
+    hapticHoleEls.forEach(([sel, pad]) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      const x = Math.round(r.left - pad), y = Math.round(r.top - pad);
+      const x2 = Math.round(r.right + pad), y2 = Math.round(r.bottom + pad);
+      d += 'M' + x + ' ' + y + 'H' + x2 + 'V' + y2 + 'H' + x + 'Z';
+    });
+    hapticLabel.style.clipPath = 'path(evenodd, "' + d + '")';
+  }
+  let holeRaf = null, holeUntil = 0;
+  function scheduleHapticHoles() {
+    holeUntil = performance.now() + 900; /* cover the slide transition */
+    if (holeRaf) return;
+    const step = () => {
+      updateHapticHoles();
+      holeRaf = performance.now() < holeUntil ? requestAnimationFrame(step) : null;
+    };
+    holeRaf = requestAnimationFrame(step);
+  }
+  addEventListener('resize', scheduleHapticHoles);
+  addEventListener('orientationchange', scheduleHapticHoles);
+  if (window.visualViewport) visualViewport.addEventListener('resize', scheduleHapticHoles);
+  addEventListener('load', scheduleHapticHoles);
+  setTimeout(scheduleHapticHoles, 350);
+  setTimeout(scheduleHapticHoles, 1200);
+  scheduleHapticHoles();
+
+  /* --- forwarding: real tap lands on label, page gets the event --- */
+  function elementUnder(x, y) {
+    if (!hapticLabel) return null;
+    const prev = hapticLabel.style.pointerEvents;
+    hapticLabel.style.pointerEvents = 'none';
+    const el = document.elementFromPoint(x, y);
+    hapticLabel.style.pointerEvents = prev;
+    return (el && el !== hapticLabel) ? el : document.body;
+  }
+  function forwardEvent(type, e, target) {
+    if (!target || target === document.body) return;
+    let ev;
+    if (type === 'click') {
+      ev = new MouseEvent('click', { bubbles: true, cancelable: true,
+        clientX: e.clientX, clientY: e.clientY, detail: e.detail || 1 });
+    } else {
+      ev = new PointerEvent(type, { bubbles: true, cancelable: true,
+        clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId,
+        pointerType: e.pointerType || 'touch', isPrimary: true,
+        button: e.button || 0, buttons: e.buttons || 0 });
+    }
+    ev._hapticForwarded = true;
+    target.dispatchEvent(ev);
+  }
+  function clearPress() {
+    if (hapticPressBtn) { hapticPressBtn.classList.remove('haptic-press'); hapticPressBtn = null; }
+  }
+  if (hapticLabel) {
+    hapticLabel.addEventListener('contextmenu', e => e.preventDefault());
+    hapticLabel.addEventListener('pointerdown', e => {
+      cancelPendingExtra(); /* this fresh tap is the next tick itself */
+      hapticDownEl = elementUnder(e.clientX, e.clientY);
+      hapticDownAt = performance.now();
+      clearPress();
+      const btn = hapticDownEl && hapticDownEl.closest
+        ? hapticDownEl.closest('button') : null;
+      if (btn && !btn.disabled) { hapticPressBtn = btn; btn.classList.add('haptic-press'); }
+      /* Cake/hug press-and-hold must start on pointerdown, not click.
+         Android ticks now; iOS ticks natively on the click at release
+         (completion adds its double during the hold). */
+      if (hapticDownEl && hapticDownEl.closest &&
+          hapticDownEl.closest('#cakeWrap, #hugBtn') && canVibrate) {
+        try { navigator.vibrate(20); } catch (_) {}
+        lastHapticAt = performance.now();
+      }
+      if (!(btn && btn.disabled)) forwardEvent('pointerdown', e, hapticDownEl);
+    });
+    hapticLabel.addEventListener('pointermove', e => {
+      /* cake swipe-across fallback needs moves during the hold */
+      if (hapticDownEl && hapticDownEl.closest &&
+          hapticDownEl.closest('#cakeWrap')) {
+        forwardEvent('pointermove', e, hapticDownEl);
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach(type => {
+      hapticLabel.addEventListener(type, e => {
+        clearPress();
+        if (hapticDownEl) forwardEvent(type, e, hapticDownEl);
+      });
+    });
+    hapticLabel.addEventListener('click', e => {
+      if (syntheticLabelClick) { syntheticLabelClick = false; return; }
+      const recent = hapticDownEl && performance.now() - hapticDownAt < 1500;
+      const target = recent ? hapticDownEl : elementUnder(e.clientX, e.clientY);
+      hapticDownEl = null;
+      clearPress();
+      /* Safety net if a hole ever misses: never swallow typing/slider */
+      const native = target && target.closest
+        ? target.closest('textarea, input, select') : null;
+      if (native) {
+        directTapHaptic(false, e);
+        try { native.focus({ preventScroll: true }); } catch (_) { native.focus(); }
+        return;
+      }
+      directTapHaptic(isDoubleTap(target), e);
+      const btn = target && target.closest ? target.closest('button') : null;
+      if (btn && btn.disabled) return;
+      forwardEvent('click', e, target);
+    });
+  }
+  /* Taps that never reach the overlay (lightbox close/backdrop above it,
+     keyboard/assistive clicks): tick programmatically. Forwarded and
+     label clicks are already handled -- never double-count them. */
   document.addEventListener('click', e => {
-    if (e.target.closest('textarea, input, select, #hapticSwitchLabel, #cakeWrap, #hugBtn')) return;
-    if (!giftOpened && e.target.closest('#giftBox')) return;
-    if (cur === 0 && !giftOpened && e.target.closest('#nextBtn')) return;
-    hapticTick();
+    if (e._hapticForwarded || e.target === hapticLabel) return;
+    if (e.target.closest('textarea, input, select')) return;
+    if (isDoubleTap(e.target)) hapticDouble(); else hapticTick();
   });
 
   /* Restore place + answers if the browser reloads anyway (zoom/memory). */
@@ -1794,6 +1979,7 @@
     counter.textContent = (cur + 1) + ' / ' + slides.length;
     progress.style.width = ((cur + 1) / slides.length * 100) + '%';
     backBtn.disabled = cur === 0;
+    scheduleHapticHoles();
     saveState();
     nextBtn.textContent = cur === 0 ? 'Unwrap 🎁' : (cur === slides.length - 1 ? 'Start again ↺' : 'Next →');
     if (cur === slides.length - 1) { refreshSend(); if (typeof confetti === 'function') setTimeout(() => confetti(80), 350); }
@@ -1834,7 +2020,8 @@
   }, { passive: true });
   document.addEventListener('touchend', e => {
     if (lightboxOpen) { touchX = null; return; }
-    if (touchX === null || e.target.closest('textarea,input,button,a,.flame,#cakeWrap,.video-frame')) return;
+    const swipeEl = (e.target === hapticLabel && hapticDownEl) ? hapticDownEl : e.target;
+    if (touchX === null || swipeEl.closest('textarea,input,button,a,.flame,#cakeWrap,.video-frame,.filmstrip')) return;
     const dx = e.changedTouches[0].clientX - touchX;
     const dy = e.changedTouches[0].clientY - touchY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) go(cur + (dx < 0 ? 1 : -1));
@@ -2293,6 +2480,7 @@
   /* Tiny heart burst wherever she taps — purely decorative, never blocks */
   const tapReduced = matchMedia('(prefers-reduced-motion: reduce)');
   document.addEventListener('pointerdown', e => {
+    if (e._hapticForwarded) return;
     if (tapReduced.matches) return;
     if (e.target.closest('textarea, input, select')) return;
     const hearts = ['💗','💛','💖','✨'];
