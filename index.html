@@ -290,9 +290,6 @@
 
   /* video + simmi */
   .photo-frame video{display:block;width:min(64vw,300px);height:auto;max-height:46dvh;aspect-ratio:9/16;object-fit:cover;border-radius:14px;margin:0 auto;background:#f3e9ff;cursor:pointer}
-  .sound-hint{position:absolute;right:22px;top:22px;z-index:4;background:rgba(59,29,94,.72);color:#fff;
-    font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px;pointer-events:none;transition:opacity .3s}
-  .video-frame.sound-on .sound-hint{opacity:0}
   .simmi-slide .inner>*{animation-duration:1.15s}
   .simmi-glow{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(circle at 50% 42%,rgba(255,214,140,.55),transparent 62%)}
@@ -912,7 +909,7 @@
   input[type=range]{touch-action:pan-y}
   .filmstrip{touch-action:pan-x}
   button{touch-action:manipulation}
-  .photo-frame img:not(.photo-dog){cursor:zoom-in}
+  .photo-frame img:not(.photo-dog),.photo-frame video{cursor:zoom-in}
   .zoom-hint{flex-shrink:0;margin-top:2px;background:rgba(255,210,61,.16);
     color:#ffd23d;border:1px solid rgba(255,210,61,.45);border-radius:999px;
     padding:3px 12px;font-size:12px;font-weight:800;letter-spacing:.02em;
@@ -922,10 +919,13 @@
     padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
     background:rgba(8,3,20,.94);touch-action:manipulation}
   #lightbox.open{display:flex}
-  #lightbox img{max-width:96vw;max-height:80dvh;width:auto;height:auto;
+  #lightbox img,#lightbox video{max-width:96vw;max-height:80dvh;width:auto;height:auto;
     object-fit:contain;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  #lightbox video{display:none;background:#000}
+  #lightbox.video-mode video{display:block}
+  #lightbox.video-mode img{display:none}
   #lightboxCap{color:#fff6ec;font-size:19px;font-weight:800;text-align:center}
-  #lightboxClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;
+  #lightboxClose{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));right:16px;
     width:46px;height:46px;border:none;border-radius:50%;cursor:pointer;
     background:rgba(255,246,236,.14);color:#fff6ec;font-size:24px;line-height:1}
 </style>
@@ -1204,7 +1204,6 @@
       <h2>That smile 😄💛</h2>
       <div class="photo-frame alt video-frame">
         <video src="assets/video-smile.mp4" poster="assets/video-smile-poster.webp" muted loop playsinline preload="none" aria-label="Kichuu walking and smiling"></video>
-        <span class="sound-hint">tap for sound 🔊</span>
         <div class="photo-cap">Caught you smiling 👀</div>
       </div>
       <p class="lead">You tried to act normal… then that smile gave you away. My favourite view, honestly 💛</p>
@@ -1217,7 +1216,6 @@
       <h2>Yoga Day 🧘‍♀️💚</h2>
       <div class="photo-frame video-frame">
         <video src="assets/video-yoga.mp4" poster="assets/video-yoga-poster.webp" muted loop playsinline preload="none" aria-label="Kichuu on a yoga mat on Yoga Day"></video>
-        <span class="sound-hint">tap for sound 🔊</span>
         <div class="photo-cap">Green outfit, full focus…</div>
       </div>
       <p class="lead">Then you turned to the camera… yoga cancelled, smile won 😌💛</p>
@@ -1230,7 +1228,6 @@
       <h2>Biker Kichuu 🏍️💛</h2>
       <div class="photo-frame alt video-frame">
         <video src="assets/video-biker.mp4" poster="assets/video-biker-poster.webp" muted loop playsinline preload="none" aria-label="Kichuu in a helmet and gloves getting ready to ride"></video>
-        <span class="sound-hint">tap for sound 🔊</span>
         <div class="photo-cap">Helmet on, gloves on… ready 😄</div>
       </div>
       <p class="lead">Doctor by day, rider by heart — and that smile under the helmet 💛</p>
@@ -1550,6 +1547,7 @@
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo view">
   <button type="button" id="lightboxClose" aria-label="Close photo">✕</button>
   <img id="lightboxImg" alt="">
+  <video id="lightboxVideo" controls loop playsinline preload="none"></video>
   <p id="lightboxCap"></p>
 </div>
 
@@ -1572,6 +1570,7 @@
   const bgFloat = document.getElementById('bgFloat');
   const CAKE_SLIDE = 2;
   let cur = 0;
+  let lightboxOpen = false;
 
   /* Restore place + answers if the browser reloads anyway (zoom/memory). */
   const STATE_KEY = 'kichuu-state-v1';
@@ -1667,6 +1666,7 @@
   }
 
   function go(i) {
+    if (lightboxOpen) return;
     cur = Math.max(0, Math.min(slides.length - 1, i));
     track.style.transform = 'translateX(' + (-cur * 100) + 'vw)';
     slides.forEach((sl, j) => sl.classList.toggle('active', j === cur));
@@ -1682,11 +1682,11 @@
     [cur + 1, cur + 2].forEach(j => {
       if (slides[j]) slides[j].querySelectorAll('img[loading="lazy"]').forEach(im => im.loading = 'eager');
     });
-    document.querySelectorAll('video').forEach(v => {
+    document.querySelectorAll('#track video').forEach(v => {
       if (slides[cur].contains(v)) {
         if (v.preload === 'none') v.preload = 'auto';
         const pr = v.play(); if (pr) pr.catch(() => {});
-      } else { v.pause(); v.muted = true; v.closest('.video-frame')?.classList.remove('sound-on'); }
+      } else { v.pause(); v.muted = true; }
     });
     [cur + 1].forEach(j => {
       if (slides[j]) slides[j].querySelectorAll('video').forEach(v => { if (v.preload === 'none') v.preload = 'metadata'; });
@@ -2166,14 +2166,6 @@
     });
   });
 
-  document.querySelectorAll('.video-frame video').forEach(v => {
-    v.addEventListener('click', () => {
-      v.muted = !v.muted;
-      v.closest('.video-frame').classList.toggle('sound-on', !v.muted);
-      if (v.paused) { const pr = v.play(); if (pr) pr.catch(() => {}); }
-    });
-  });
-
   /* Tiny heart burst wherever she taps — purely decorative, never blocks */
   const tapReduced = matchMedia('(prefers-reduced-motion: reduce)');
   document.addEventListener('pointerdown', e => {
@@ -2246,7 +2238,7 @@
     };
     const nextSpot = isVideo => {
       if (!spotQueue.length) spotQueue = shuffled(spots);
-      /* keep the video "tap for sound" hint (top-right) uncovered */
+      /* keep dog stickers clear of the top-right of video frames */
       if (isVideo && (spotQueue[0] === 'pos-tr' || spotQueue[0] === 'pos-rt')) {
         const i = spotQueue.findIndex(x => x !== 'pos-tr' && x !== 'pos-rt');
         if (i > 0) [spotQueue[0], spotQueue[i]] = [spotQueue[i], spotQueue[0]];
@@ -2273,27 +2265,90 @@
     });
   })();
 
-  /* Tap photo view: fullscreen lightbox, tap anywhere / X closes. */
+  /* Tap photo / video view: fullscreen lightbox, tap outside / X closes.
+     Video preview plays big with sound + native controls; background
+     music pauses while it is open and resumes after if it was playing. */
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxVideo = document.getElementById('lightboxVideo');
   const lightboxCap = document.getElementById('lightboxCap');
-  let lightboxOpen = false;
-  function openLightbox(img) {
-    const frame = img.closest('.photo-frame');
+  const lightboxClose = document.getElementById('lightboxClose');
+  let previewInline = null;      /* inline video the preview came from */
+  let musicWasPlaying = false;   /* resume bg music after video preview */
+  function setLightboxCap(frame) {
     const cap = frame ? frame.querySelector('.photo-cap') : null;
-    lightboxImg.src = img.currentSrc || img.src;
-    lightboxImg.alt = img.alt || '';
     lightboxCap.textContent = cap ? cap.textContent.trim() : '';
     lightboxCap.style.display = lightboxCap.textContent ? '' : 'none';
+  }
+  function showLightbox(videoMode) {
+    lightbox.classList.toggle('video-mode', videoMode);
+    lightbox.setAttribute('aria-label', videoMode ? 'Video view' : 'Photo view');
+    lightboxClose.setAttribute('aria-label', videoMode ? 'Close video' : 'Close photo');
     lightbox.classList.add('open');
     lightboxOpen = true;
+    backBtn.disabled = true;
+    nextBtn.disabled = true;
+  }
+  function openLightbox(img) {
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || '';
+    setLightboxCap(img.closest('.photo-frame'));
+    showLightbox(false);
+  }
+  function openVideoLightbox(v) {
+    previewInline = v;
+    musicWasPlaying = !bgMusic.paused;
+    if (musicWasPlaying) { bgMusic.pause(); setMusicState(false); }
+    v.pause();
+    v.muted = true;
+    lightboxVideo.poster = v.poster || '';
+    lightboxVideo.src = v.currentSrc || v.src;
+    lightboxVideo.setAttribute('aria-label', v.getAttribute('aria-label') || 'Video');
+    lightboxVideo.muted = false;
+    lightboxVideo.volume = 1;
+    const startAt = v.currentTime || 0;
+    if (startAt > 0) {
+      lightboxVideo.addEventListener('loadedmetadata', function syncTime() {
+        lightboxVideo.removeEventListener('loadedmetadata', syncTime);
+        try { lightboxVideo.currentTime = startAt; } catch (_) {}
+      });
+    }
+    setLightboxCap(v.closest('.photo-frame'));
+    showLightbox(true);
+    const pr = lightboxVideo.play();
+    if (pr) pr.catch(() => {}); /* controls remain if autoplay is refused */
   }
   function closeLightbox() {
-    lightbox.classList.remove('open');
+    if (!lightboxOpen) return;
+    lightbox.classList.remove('open', 'video-mode');
     lightboxOpen = false;
     lightboxImg.removeAttribute('src');
+    lightboxVideo.pause();
+    lightboxVideo.removeAttribute('src');
+    lightboxVideo.removeAttribute('poster');
+    lightboxVideo.load();
+    backBtn.disabled = cur === 0;
+    nextBtn.disabled = false;
+    if (musicWasPlaying) {
+      musicWasPlaying = false;
+      const pr = bgMusic.play();
+      if (pr) pr.then(() => setMusicState(true)).catch(() => setMusicState(false));
+    }
+    if (previewInline) {
+      const v = previewInline;
+      previewInline = null;
+      v.muted = true;
+      if (slides[cur] && slides[cur].contains(v)) {
+        const pr = v.play();
+        if (pr) pr.catch(() => {});
+      }
+    }
   }
-  lightbox.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => {
+    /* taps on the preview itself drive its native controls, not close */
+    if (e.target === lightboxVideo) return;
+    closeLightbox();
+  });
   document.querySelectorAll('.photo-frame:not(.video-frame)').forEach(frame => {
     const img = frame.querySelector('img:not(.photo-dog)');
     if (!img) return;
@@ -2302,6 +2357,15 @@
     hint.textContent = 'Tap photo view';
     frame.appendChild(hint);
     img.addEventListener('click', () => openLightbox(img));
+  });
+  document.querySelectorAll('.video-frame').forEach(frame => {
+    const v = frame.querySelector('video');
+    if (!v) return;
+    const hint = document.createElement('span');
+    hint.className = 'zoom-hint';
+    hint.textContent = 'Tap video view';
+    frame.appendChild(hint);
+    frame.addEventListener('click', () => openVideoLightbox(v));
   });
 
   /* Save answers as she types; restore everything after any reload. */
