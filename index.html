@@ -1574,7 +1574,8 @@
       '1) If you hadn\'t been part of my life, would anything have been different?\n' +
       answer1.value.trim() + '\n\n' +
       '2) How special are you to me: ' + rating + ' / 10\n' +
-      'Why: ' + answer2.value.trim();
+      'Why: ' + answer2.value.trim() + '\n\n' +
+      (hugDone ? 'Hug: Given 🤗💛' : 'Hug: Not given yet 🥺');
     sendBtn.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
   });
 
