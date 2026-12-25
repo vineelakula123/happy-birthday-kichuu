@@ -203,10 +203,11 @@
   .send-btn{font-size:21px;padding:14px 38px;background:linear-gradient(90deg,#1eb85c,#128c4a);
     box-shadow:0 12px 28px rgba(18,140,74,.45);text-decoration:none;display:inline-block}
   #sendPrompt{font-size:17px;font-weight:800;color:#c2571b;min-height:24px}
-  .hug-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .hug-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .hug-inner{gap:18px}
   #hugBtn{--hug:0;position:relative;isolation:isolate;overflow:hidden;border:3px solid #ffb3cd;
-    cursor:pointer;font-family:inherit;font-weight:900;font-size:17px;line-height:1.25;color:#7b2d8b;
-    background:rgba(255,255,255,.88);border-radius:999px;padding:12px 26px;max-width:min(92vw,430px);
+    cursor:pointer;font-family:inherit;font-weight:900;font-size:22px;line-height:1.3;color:#7b2d8b;
+    background:rgba(255,255,255,.92);border-radius:999px;padding:26px 34px;min-height:104px;width:min(86vw,390px);max-width:min(92vw,430px);
     box-shadow:0 10px 24px rgba(255,94,138,.28);touch-action:none;user-select:none;-webkit-user-select:none;
     -webkit-touch-callout:none;transition:transform .18s,box-shadow .18s,color .18s}
   #hugBtn::before{content:"";position:absolute;inset:0;z-index:-1;transform-origin:left;
@@ -215,7 +216,7 @@
   #hugBtn.holding{transform:scale(.97);box-shadow:0 6px 18px rgba(255,94,138,.4)}
   #hugBtn.done{color:#8a1c4d;border-color:#ff8fb5}
   #hugBtn:focus-visible{outline:4px solid #7b4dff;outline-offset:3px}
-  #hugStatus{font-size:15px;font-weight:800;color:#8a63b8;min-height:21px}
+  #hugStatus{font-size:17px;font-weight:800;color:#8a63b8;min-height:21px}
   /* chrome: progress + nav */
   #progress{position:fixed;top:0;left:0;height:6px;z-index:50;width:0;
     background:linear-gradient(90deg,#ff5e8a,#ff9a3d,#ffd23d,#3ddc84,#4db8ff,#7b4dff,#ff5e8a);
@@ -268,11 +269,11 @@
   .card::after{content:"💛";position:absolute;right:16px;top:12px;font-size:20px;opacity:.85}
   .card .sign{font-size:1.35em;letter-spacing:.5px}
   .photo-frame{position:relative;padding-bottom:14px}
-  .photo-frame::before{content:"";position:absolute;top:-13px;left:48px;width:92px;height:27px;z-index:3;
+  .photo-frame::before{content:"";position:absolute;top:-13px;left:64px;width:92px;height:27px;z-index:3;
     transform:rotate(-7deg);border-radius:3px;background:rgba(255,214,165,.8);
     box-shadow:0 2px 6px rgba(59,29,94,.14)}
-  .photo-frame::after{content:"💖";position:absolute;left:-10px;top:-10px;z-index:4;
-    font-size:24px;pointer-events:none;animation:twinkle 1.8s ease-in-out infinite}
+  .photo-frame::after{content:"💖";position:absolute;left:-12px;top:-12px;font-size:26px;z-index:5;
+    pointer-events:none;animation:twinkle 1.8s ease-in-out infinite}
   .photo-cap{font-family:"Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif}
   .q-dog{width:min(30vw,118px);max-height:17dvh}
   textarea{box-shadow:0 10px 26px rgba(59,29,94,.12)}
@@ -991,6 +992,23 @@
     </div>
   </section>
 
+  <!-- Hug -->
+  <section class="slide" style="background:linear-gradient(160deg,#ffe3ef,#ffd9e8 55%,#fff3c9)">
+    <div class="dots-bg"></div>
+    <span class="sparkle" style="left:13%;top:22%">✨</span>
+    <span class="sparkle" style="right:12%;top:28%;animation-delay:.7s">✨</span>
+    <span class="float-heart" style="left:16%;bottom:22%;font-size:24px">💛</span>
+    <span class="float-heart" style="right:15%;bottom:26%;font-size:21px;animation-delay:1.4s">💗</span>
+    <div class="inner hug-inner">
+      <h2>One hug for you 🤗</h2>
+      <p class="lead">Before you go… press and hold. Don't let go too soon 💛</p>
+      <div class="hug-wrap">
+        <button id="hugBtn" type="button" aria-pressed="false" aria-describedby="hugStatus">Press and hold for a hug 🤗</button>
+        <div id="hugStatus" aria-live="polite">One hug, loading with love…</div>
+      </div>
+    </div>
+  </section>
+
   <!-- Finale -->
   <section class="slide" style="background:linear-gradient(160deg,#fff3c9,#ffd9e8 55%,#e6e0ff)">
     <div class="dots-bg"></div>
@@ -1008,10 +1026,6 @@
       <div id="sendPrompt"></div>
       <a class="btn send-btn" id="sendBtn" href="#" target="_blank" rel="noopener">Send my answers 💌</a>
       <p class="hint">Your answers go only to Vineel.</p>
-      <div class="hug-wrap">
-        <button id="hugBtn" type="button" aria-pressed="false" aria-describedby="hugStatus">Press and hold for a hug 🤗</button>
-        <div id="hugStatus" aria-live="polite">One hug, loading with love…</div>
-      </div>
     </div>
   </section>
 
@@ -1191,7 +1205,7 @@
     });
   });
 
-  /* finale hug: press and hold ~1.5s (touch, mouse, or Enter/Space) */
+  /* hug slide: press and hold ~1.5s (touch, mouse, or Enter/Space) */
   const hugBtn = document.getElementById('hugBtn');
   const hugStatus = document.getElementById('hugStatus');
   const HUG_MS = 1500;
