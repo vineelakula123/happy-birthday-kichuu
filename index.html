@@ -674,6 +674,17 @@
   .heart-btn{background:rgba(255,255,255,.13);box-shadow:0 10px 26px rgba(0,0,0,.45)}
   .reason-card{background:rgba(16,8,36,.58);color:#cdbcf0;box-shadow:0 10px 26px rgba(0,0,0,.4)}
   .reason-row.revealed .reason-card{background:#3d1630;color:#ffe3ef;border-color:#ff8fb3}
+
+  /* ---- typewriter main headings ---- */
+  .tw-w{display:inline-block;white-space:nowrap}
+  .tw-c{opacity:0}
+  .tw-c.on{opacity:1;transition:opacity .09s ease}
+  .tw-cur{display:inline-block;width:.09em;min-width:3px;height:.82em;margin-left:.05em;border-radius:2px;
+    background:#ffd23d;box-shadow:0 0 12px rgba(255,210,61,.85);vertical-align:-.06em;
+    animation:twBlink .72s steps(1) infinite;pointer-events:none}
+  .tw-cur.done{animation:twFade .9s ease forwards}
+  @keyframes twBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+  @keyframes twFade{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -1150,10 +1161,85 @@
   slides.forEach(() => dotsBox.appendChild(document.createElement('span')));
   const dots = [...dotsBox.children];
 
+
+  /* typewriter: main headings only (h1/h2), starts when slide becomes active */
+  const twReduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const twSeg = (typeof Intl !== 'undefined' && Intl.Segmenter)
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const twGraphemes = t => twSeg ? [...twSeg.segment(t)].map(x => x.segment) : Array.from(t);
+  let twTimer = null, twCursor = null;
+  document.querySelectorAll('.slide h1, .slide h2').forEach(h => {
+    h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+    const chars = [];
+    (function wrap(node, plain) {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              twGraphemes(part).forEach(g => {
+                const c = document.createElement('span');
+                c.className = 'tw-c'; c.textContent = g; c.setAttribute('aria-hidden', 'true');
+                frag.appendChild(c); chars.push(c);
+              });
+            } else if (plain) {
+              twGraphemes(part).forEach(g => {
+                const c = document.createElement('span');
+                c.className = 'tw-c'; c.textContent = g; c.setAttribute('aria-hidden', 'true');
+                frag.appendChild(c); chars.push(c);
+              });
+            } else {
+              const w = document.createElement('span');
+              w.className = 'tw-w'; w.setAttribute('aria-hidden', 'true');
+              twGraphemes(part).forEach(g => {
+                const c = document.createElement('span');
+                c.className = 'tw-c'; c.textContent = g;
+                w.appendChild(c); chars.push(c);
+              });
+              frag.appendChild(w);
+            }
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1 && child.tagName !== 'BR') wrap(child, plain || child.classList.contains('name'));
+      });
+    })(h);
+    h._twChars = chars;
+  });
+  function typeHeading(slide) {
+    clearTimeout(twTimer);
+    if (twCursor) { twCursor.remove(); twCursor = null; }
+    const h = slide && slide.querySelector('h1, h2');
+    if (!h || !h._twChars || !h._twChars.length) return;
+    const chars = h._twChars;
+    chars.forEach(c => { c.classList.add('tw-c'); c.classList.remove('on'); });
+    if (twReduced.matches) { chars.forEach(c => c.classList.remove('tw-c', 'on')); return; }
+    twCursor = document.createElement('span');
+    twCursor.className = 'tw-cur'; twCursor.setAttribute('aria-hidden', 'true');
+    chars[0].before(twCursor);
+    const per = Math.max(20, Math.min(45, 1500 / chars.length));
+    let i = 0;
+    const step = () => {
+      if (i >= chars.length) {
+        chars.forEach(c => c.classList.remove('tw-c', 'on'));
+        twCursor.classList.add('done');
+        const cur2 = twCursor;
+        twTimer = setTimeout(() => { cur2.remove(); if (twCursor === cur2) twCursor = null; }, 950);
+        return;
+      }
+      chars[i].classList.add('on');
+      chars[i].after(twCursor);
+      i++;
+      twTimer = setTimeout(step, per);
+    };
+    twTimer = setTimeout(step, 260);
+  }
+
   function go(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     track.style.transform = 'translateX(' + (-cur * 100) + 'vw)';
     slides.forEach((sl, j) => sl.classList.toggle('active', j === cur));
+    typeHeading(slides[cur]);
     dots.forEach((d, j) => d.classList.toggle('on', j === cur));
     counter.textContent = (cur + 1) + ' / ' + slides.length;
     progress.style.width = ((cur + 1) / slides.length * 100) + '%';
