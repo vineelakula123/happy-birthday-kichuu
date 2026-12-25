@@ -829,6 +829,47 @@
     .photo-frame img.photo-dog,.slide.active .photo-frame img.photo-dog{
       animation:none;opacity:1;transform:rotate(var(--dog-rot,0deg))}
   }
+
+  /* ---- top chrome safety: headings always below counter + music ---- */
+  .slide{padding-top:calc(70px + env(safe-area-inset-top));
+    padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .inner{justify-content:center;justify-content:safe center}
+  .slide h1,.slide h2{max-width:100%;text-align:center;text-wrap:balance}
+  .slide h1{padding-inline:8px}
+  .slide h2{padding-inline:46px}
+  .slide h2{font-size:clamp(25px,7vw,36px);line-height:1.14}
+  .memory-title{font-size:clamp(27px,7.4vw,35px);line-height:1.16;
+    padding-inline:34px}
+  .memory-card{padding:22px 22px 20px}
+  .memory-controller{width:58px;height:58px;margin-bottom:10px;
+    font-size:34px;border-radius:20px}
+  .memory-kicker{margin-bottom:10px}
+  .memory-text{gap:9px;font-size:clamp(16px,4.5vw,19px);line-height:1.44}
+  .memory-text .memory-big{font-size:clamp(20px,5.6vw,25px);line-height:1.34}
+  .memory-win{margin-top:12px;padding-top:11px;
+    font-size:clamp(17px,4.9vw,21px);line-height:1.4}
+  @media (max-height:800px){
+    .slide{padding-top:calc(64px + env(safe-area-inset-top));
+      padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    .slide h2{font-size:clamp(24px,6.7vw,32px)}
+    .memory-title{font-size:clamp(26px,7vw,32px)}
+    .memory-card{padding:18px 20px 16px}
+    .memory-controller{width:50px;height:50px;margin-bottom:8px;font-size:30px}
+    .memory-kicker{margin-bottom:8px}
+    .memory-text{gap:7px;font-size:15.5px;line-height:1.38}
+    .memory-text .memory-big{font-size:20px}
+    .memory-win{margin-top:9px;padding-top:9px;font-size:17px}
+  }
+  @media (max-height:680px){
+    .slide{padding-top:calc(60px + env(safe-area-inset-top));
+      padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+    .slide h2{padding-inline:42px}
+    .memory-card{padding:15px 18px 14px}
+    .memory-controller{width:44px;height:44px;font-size:26px;border-radius:16px}
+    .memory-text{font-size:14.5px}
+    .memory-text .memory-big{font-size:18.5px}
+    .memory-win{font-size:16px}
+  }
 </style>
 </head>
 <body>
@@ -1260,7 +1301,7 @@
     <span class="float-heart" style="left:13%;bottom:17%;font-size:20px">💛</span>
     <span class="float-heart" style="right:14%;bottom:21%;font-size:18px;animation-delay:1.4s">💗</span>
     <div class="inner">
-      <h2>Remember how we met? 🎮💛</h2>
+      <h2 class="memory-title">Remember how<br>we met? 🎮💛</h2>
       <div class="memory-card">
         <span class="pixel-heart ph1" aria-hidden="true">♥</span>
         <span class="pixel-heart ph2" aria-hidden="true">✦</span>
